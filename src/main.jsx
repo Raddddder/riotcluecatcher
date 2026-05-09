@@ -143,7 +143,7 @@ function App() {
         <div className="brand">
           <div className="mark"><LayersIcon size="24px" /></div>
           <div>
-            <div className="eyebrow">REALTIME · NO MOCK</div>
+            <div className="eyebrow">GLOBAL SIGNAL INTELLIGENCE · NO MOCK</div>
             <h1>今日 Riot 热点情报</h1>
           </div>
         </div>
@@ -160,10 +160,12 @@ function App() {
       {error ? <Empty tone="danger">{error}</Empty> : null}
 
       <section className="heroCanvas" style={{ '--hero-image': `url(${heroImage})` }}>
+        <div className="orbitalFrame" />
         <div className="heroCanvasTop">
           <div>
             <Badge tone="blue">AI Native</Badge>
             <Badge tone="gold">Global Signals</Badge>
+            <Badge tone={runtime?.noMockPolicy ? 'good' : 'danger'}>No Mock</Badge>
           </div>
           <span>{formatTime(state?.metadata?.updatedAt)}</span>
         </div>
@@ -374,6 +376,10 @@ function TopSignalCard({ signal, day }) {
       <div className="leadLabel">今日最高热度 · {day}</div>
       <a href={signal.url} target="_blank" rel="noreferrer"><h2>{signal.title}</h2></a>
       <p>{signal.raw?.contentSnippet || signal.raw?.text || '该信号来自真实采集，原始内容以外链为准。'}</p>
+      <div className="signalScorePlate">
+        <span>Heat Index</span>
+        <b>{fmt(Math.round(heatScore(signal)))}</b>
+      </div>
       <div className="leadMeta">
         <Badge tone="blue">{kindLabel(signal.type)}</Badge>
         <Badge>{signal.game}</Badge>
@@ -461,7 +467,7 @@ function FacetBoard({ state }) {
 function Kpi({ icon: Icon, label, value }) {
   return (
     <Card className="kpi" bordered>
-      <Icon size="18px" />
+      <div className="kpiIcon"><Icon size="18px" /></div>
       <b>{fmt(value)}</b>
       <span>{label}</span>
     </Card>
