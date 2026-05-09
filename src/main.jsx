@@ -143,6 +143,7 @@ function App() {
   }, [signals, sourceStatus]);
 
   const today = useMemo(() => buildTodayDigest(state), [state]);
+  const insightDeck = useMemo(() => buildInsightDeck(state), [state]);
   const feedItems = useMemo(() => buildFeedItems(state, query, feedFilter, categoryFilter), [state, query, feedFilter, categoryFilter]);
 
   if (!payload && !error) {
@@ -195,6 +196,8 @@ function App() {
         <Kpi icon={StarIcon} label="AI 机会卡" value={today.opportunityCount} />
         <Kpi icon={ErrorCircleIcon} label="风险提示" value={today.riskCount} />
       </section>
+
+      <InsightDeck insights={insightDeck} />
 
       <section className="contentGrid">
         <Card className="sectionCard hotCard" bordered>
@@ -299,6 +302,40 @@ function buildTodayDigest(state) {
   };
 }
 
+function buildInsightDeck(state) {
+  const ai = state?.ai?.analysis || {};
+  const opportunity = ai.opportunity_cards?.[0];
+  const risk = ai.risk_notes?.[0];
+  const gap = ai.data_gaps?.[0];
+  const finding = ai.summary?.top_findings?.[0];
+  return [
+    {
+      type: 'opportunity',
+      title: opportunity?.title || '等待下一条产品机会',
+      label: '产品机会',
+      body: opportunity?.recommended_product_form || opportunity?.user_need_hypothesis || finding || '新的高价值机会会在分析完成后出现。',
+      meta: opportunity?.fit_product || opportunity?.related_game || '待判断',
+      evidence: opportunity?.evidence || [],
+    },
+    {
+      type: 'risk',
+      title: risk?.risk || '风险雷达稳定',
+      label: '风险雷达',
+      body: risk?.recommendation || '暂未发现需要立即处理的高优风险。',
+      meta: risk?.evidence?.[0]?.source || '持续监控',
+      evidence: risk?.evidence || [],
+    },
+    {
+      type: 'gap',
+      title: '下一步补强',
+      label: '数据缺口',
+      body: gap || ai.next_real_collection_steps?.[0] || '继续扩大近用户讨论与官方评论区覆盖。',
+      meta: '采集建议',
+      evidence: [],
+    },
+  ];
+}
+
 function getSignalDay(signal) {
   const value = signal?.publishedAt || signal?.fetchedAt || signal?.updatedAt;
   return value ? String(value).slice(0, 10) : '';
@@ -370,6 +407,29 @@ function SectionTitle({ title, hint }) {
       <h2>{title}</h2>
       {hint ? <span>{hint}</span> : null}
     </div>
+  );
+}
+
+function InsightDeck({ insights }) {
+  return (
+    <section className="insightDeck">
+      {insights.map((item) => (
+        <Card className={`insightCard insight-${item.type}`} bordered key={item.type}>
+          <div className="insightOrb" />
+          <div className="insightLabel">{item.label}</div>
+          <h3>{item.title}</h3>
+          <p>{item.body}</p>
+          <div className="insightFoot">
+            <Badge tone={item.type === 'risk' ? 'warn' : item.type === 'opportunity' ? 'blue' : 'gold'}>{item.meta}</Badge>
+            {item.evidence?.[0]?.url ? (
+              <a href={item.evidence[0].url} target="_blank" rel="noreferrer">
+                <LinkIcon size="13px" /> 证据
+              </a>
+            ) : null}
+          </div>
+        </Card>
+      ))}
+    </section>
   );
 }
 
