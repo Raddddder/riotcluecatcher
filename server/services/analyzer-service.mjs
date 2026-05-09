@@ -21,7 +21,7 @@ function compactSignals(signals) {
 
 function buildMessages(state) {
   const input = {
-    no_mock_policy: state.metadata?.noMockPolicy,
+    real_data_policy: state.metadata?.noMockPolicy,
     generated_at: state.metadata?.updatedAt,
     signals: compactSignals(state.signals || []),
     product_capabilities: (state.sources?.productCapabilities || []).slice(0, 40).map((c) => ({
@@ -47,14 +47,16 @@ function buildMessages(state) {
       role: 'system',
       content: [
         '你是面向掌盟、掌瓦产品策划的 AI 产品洞察 Agent。',
-        '硬性规则：只能基于输入的真实数据分析；不允许编造评论、热度、趋势、内部能力或 API 返回；证据不足必须写证据不足；每张机会卡必须引用真实 URL。',
+        '产品定位：这是一个内容分发与产品承接工具，不是运营风控工具。重点判断今天值得分发什么、分发给哪个端、做成什么产品形态。',
+        '硬性规则：只能基于输入的真实数据分析；不允许编造评论、热度、趋势、内部能力或接口返回；证据不足必须写证据不足；每张机会卡必须引用真实 URL。',
+        '负向反馈只用于判断是否适合分发、如何解释或是否需要更多证据，不输出独立风险模块。',
         '输出严格 JSON，不要 markdown。',
-        'JSON schema: {"summary":{"data_boundary":"string","top_findings":["string"]},"opportunity_cards":[{"title":"string","fit_product":"掌盟|掌瓦|双端|证据不足","related_game":"string","signal_type":"string","user_need_hypothesis":"string","recommended_product_form":"string","evidence":[{"source":"string","title":"string","url":"string"}],"confidence":"high|medium|low","missing_data_needed":["string"],"suggested_metrics":["string"]}],"risk_notes":[{"risk":"string","evidence":[{"source":"string","title":"string","url":"string"}],"recommendation":"string"}],"data_gaps":["string"],"next_real_collection_steps":["string"]}',
+        'JSON schema: {"summary":{"data_boundary":"string","top_findings":["string"]},"opportunity_cards":[{"title":"string","fit_product":"掌盟|掌瓦|双端|证据不足","related_game":"string","signal_type":"string","user_need_hypothesis":"string","recommended_product_form":"string","evidence":[{"source":"string","title":"string","url":"string"}],"confidence":"high|medium|low","missing_data_needed":["string"],"suggested_metrics":["string"]}],"distribution_actions":["string"],"data_gaps":["string"],"next_real_collection_steps":["string"]}',
       ].join('\n'),
     },
     {
       role: 'user',
-      content: `只基于下面的 no-mock 真实数据输出 JSON。最多 6 张机会卡、5 条风险、8 条数据缺口：\n${JSON.stringify(input)}`,
+      content: `只基于下面的真实数据输出 JSON。最多 6 张机会卡、6 条分发动作、8 条数据缺口：\n${JSON.stringify(input)}`,
     },
   ];
 }
@@ -72,7 +74,7 @@ function parseJsonContent(content) {
   }
 }
 
-async function callDeepSeek(messages) {
+async function callAiProvider(messages) {
   const res = await fetch(`${config.deepseekBaseUrl.replace(/\/$/, '')}/chat/completions`, {
     method: 'POST',
     headers: {
@@ -91,7 +93,7 @@ async function callDeepSeek(messages) {
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}: ${text.slice(0, 1200)}`);
   const raw = JSON.parse(text);
   const content = raw.choices?.[0]?.message?.content;
-  if (!content) throw new Error(`DeepSeek returned empty content: ${text.slice(0, 1200)}`);
+  if (!content) throw new Error(`AI provider returned empty content: ${text.slice(0, 1200)}`);
   return { raw, parsed: parseJsonContent(content) };
 }
 
@@ -104,8 +106,8 @@ export async function analyzeNow() {
       const payload = {
         status: {
           ok: false,
-          reason: 'missing_DEEPSEEK_API_KEY',
-          message: '未设置 DEEPSEEK_API_KEY，不调用模型，不生成模拟机会卡。',
+          reason: 'missing_ai_provider_config',
+          message: '未设置 AI 接入配置，不调用模型，不生成占位机会卡。',
         },
         metadata: {
           model: config.deepseekModel,
@@ -123,12 +125,12 @@ export async function analyzeNow() {
     }
 
     const state = await readState();
-    const result = await callDeepSeek(buildMessages(state));
+    const result = await callAiProvider(buildMessages(state));
     const payload = {
       status: {
         ok: true,
-        reason: 'deepseek_success',
-        message: `已使用 ${config.deepseekModel} 对真实采集数据分析。`,
+        reason: 'ai_success',
+        message: '已使用 AI 模型对真实采集数据分析。',
       },
       metadata: {
         model: config.deepseekModel,
@@ -149,7 +151,7 @@ export async function analyzeNow() {
       state.ai = {
         status: {
           ok: false,
-          reason: 'deepseek_error',
+          reason: 'ai_error',
           message: error.message,
         },
         metadata: {
@@ -162,7 +164,7 @@ export async function analyzeNow() {
       state.runs = [{ type: 'analyze', startedAt, finishedAt: new Date().toISOString(), ok: false, error: error.message }, ...(state.runs || [])].slice(0, 100);
       return state;
     });
-    return { ok: false, reason: 'deepseek_error', message: error.message };
+    return { ok: false, reason: 'ai_error', message: error.message };
   } finally {
     running = false;
   }
@@ -171,4 +173,3 @@ export async function analyzeNow() {
 export function isAnalyzing() {
   return running;
 }
-

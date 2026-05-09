@@ -20,5 +20,5 @@ export const config = {
   deepseekApiKey: process.env.DEEPSEEK_API_KEY || '',
   deepseekModel: process.env.DEEPSEEK_MODEL || 'deepseek-v4-pro',
   deepseekBaseUrl: process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com',
-  userAgent: process.env.USER_AGENT || 'riot-guofu-ai-insights/0.1 no-mock',
+  userAgent: process.env.USER_AGENT || 'riot-guofu-ai-insights/0.1 real-data',
 };

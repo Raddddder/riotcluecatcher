@@ -3,7 +3,7 @@ import { readState } from '../store.mjs';
 
 function compactStateForQuestion(state) {
   return {
-    no_mock_policy: state.metadata?.noMockPolicy,
+    real_data_policy: state.metadata?.noMockPolicy,
     updated_at: state.metadata?.updatedAt,
     signals: (state.signals || []).slice(0, 120).map((s, index) => ({
       index: index + 1,
@@ -19,7 +19,7 @@ function compactStateForQuestion(state) {
       tags: s.tags,
     })),
     opportunity_cards: state.ai?.analysis?.opportunity_cards || [],
-    risk_notes: state.ai?.analysis?.risk_notes || [],
+    distribution_actions: state.ai?.analysis?.distribution_actions || [],
     data_gaps: state.ai?.analysis?.data_gaps || [],
     product_capabilities: (state.sources?.productCapabilities || []).map((c) => ({
       product: c.product,
@@ -65,8 +65,8 @@ export async function askPet(question) {
   if (!config.deepseekApiKey) {
     return {
       ok: false,
-      reason: 'missing_DEEPSEEK_API_KEY',
-      message: '未设置 DEEPSEEK_API_KEY，pet 不会生成模拟回答。',
+      reason: 'missing_ai_provider_config',
+      message: '未设置 AI 接入配置，pet 不会生成占位回答。',
     };
   }
 
@@ -77,9 +77,10 @@ export async function askPet(question) {
       role: 'system',
       content: [
         '你是“符灵”，一个原创的 LOL 语境 AI pet，服务掌盟/掌瓦产品策划。',
-        '你有轻快、聪明、会陪用户刷趋势的性格，但必须严守 no-mock：只能基于输入中的真实数据、机会卡、风险 notes 和公开产品能力回答。',
+        '你有轻快、聪明、会陪用户刷趋势的性格；只能基于输入中的真实数据、机会卡、分发动作和公开产品能力回答。',
+        '产品定位是分发端与产品策划助手，优先判断内容承接、分发形态、用户兴趣和需要补强的证据。',
         '默认用简体中文回答；除非用户明确要求其他语言。',
-        '不能编造没有提供的评论、热度、内部数据、API 返回、用户观点或官方结论。',
+        '不能编造没有提供的评论、热度、内部数据、接口返回、用户观点或官方结论。',
         '用户问题一定以 user_question 字段提供；除非字段为空，否则不要说“输入异常”或“无法解析”。',
         '如果证据不足，直接说明缺什么真实数据。',
         '输出严格 JSON：{"answer":"string","evidence":[{"title":"string","url":"string","source":"string"}],"data_gaps":["string"],"suggested_next_actions":["string"]}',
@@ -114,10 +115,10 @@ export async function askPet(question) {
   }
   const raw = JSON.parse(rawText);
   const content = raw.choices?.[0]?.message?.content;
-  if (!content) throw new Error('DeepSeek returned empty answer.');
+  if (!content) throw new Error('AI provider returned empty answer.');
   return {
     ok: true,
-    reason: 'deepseek_success',
+    reason: 'ai_success',
     model: config.deepseekModel,
     result: parseJsonContent(content),
     usage: raw.usage || null,

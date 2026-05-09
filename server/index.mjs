@@ -20,11 +20,11 @@ let lastCollectStarted = null;
 
 function publicRuntime() {
   return {
-    noMockPolicy: true,
+    realDataPolicy: true,
     collecting: isCollecting(),
     analyzing: isAnalyzing(),
-    deepseekConfigured: Boolean(config.deepseekApiKey),
-    youtubeKeyConfigured: Boolean(config.youtubeApiKey),
+    aiConfigured: Boolean(config.deepseekApiKey),
+    commentAccessConfigured: Boolean(config.youtubeApiKey),
     collectIntervalMs: config.collectIntervalMs,
     lastCollectStarted,
   };
@@ -118,7 +118,7 @@ setInterval(async () => {
 }, config.collectIntervalMs).unref();
 
 app.listen(config.port, async () => {
-  console.log(`Riot no-mock API running at http://127.0.0.1:${config.port}`);
+  console.log(`Riot insights API running at http://127.0.0.1:${config.port}`);
   const state = await readState();
   if (!state.runs?.length) {
     lastCollectStarted = new Date().toISOString();

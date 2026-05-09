@@ -181,7 +181,7 @@ export async function collectYoutubeRss(officialAccounts) {
   for (const account of sources) {
     const feedUrl = knownYoutubeFeed(account);
     if (!feedUrl) {
-      statuses.push(sourceStatus(account, 'blocked', 'YouTube RSS feed not resolved without channel ID. No mock fallback used.'));
+      statuses.push(sourceStatus(account, 'blocked', 'YouTube RSS feed not resolved without channel ID. No fallback content used.'));
       continue;
     }
     try {

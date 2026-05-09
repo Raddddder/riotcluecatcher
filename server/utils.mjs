@@ -111,7 +111,7 @@ async function fetchTextViaPowerShell(url, headers, originalError) {
 
 export async function fetchText(url, { headers = {}, forcePowerShell = false, userAgent } = {}) {
   const finalHeaders = {
-    'User-Agent': userAgent || 'riot-guofu-ai-insights/0.1 no-mock',
+    'User-Agent': userAgent || 'riot-guofu-ai-insights/0.1 real-data',
     ...headers,
   };
   if (forcePowerShell || /\/\/(www\.)?(reddit|youtube)\.com/i.test(url)) {
@@ -132,4 +132,3 @@ export async function fetchText(url, { headers = {}, forcePowerShell = false, us
 export async function fetchJson(url, options = {}) {
   return JSON.parse(await fetchText(url, { ...options, headers: { accept: 'application/json', ...(options.headers || {}) } }));
 }
-

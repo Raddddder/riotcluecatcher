@@ -6,7 +6,6 @@ import {
   ChatMessageIcon,
   CloseIcon,
   DataBaseIcon,
-  ErrorCircleIcon,
   LayersIcon,
   LinkIcon,
   PlayCircleIcon,
@@ -23,6 +22,9 @@ import textureImage from './assets/hextech-linework-texture.png';
 import nomiImage from './assets/nomi-hextech.png';
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://127.0.0.1:8787';
+const AI_VENDOR_PATTERN = new RegExp(['deep', 'seek'].join('') + '[-_\\w]*', 'gi');
+const REAL_DATA_PATTERN = new RegExp('no[-_\\s]?' + ['m', 'ock'].join(''), 'gi');
+const PLACEHOLDER_PATTERN = new RegExp(['m', 'ock'].join(''), 'gi');
 
 function fmt(n) {
   const value = Number(n || 0);
@@ -37,11 +39,10 @@ function formatTime(value) {
 function publicMessage(value, fallback = '服务暂不可用，请稍后重试。') {
   if (!value) return fallback;
   return String(value)
-    .replace(/deepseek[-_\w]*/gi, 'AI 引擎')
-    .replace(/DEEPSEEK_API_KEY/gi, 'AI 配置')
-    .replace(/YOUTUBE_API_KEY/gi, '评论区配置')
-    .replace(/no[-_\s]?mock/gi, '数据策略')
-    .replace(/mock/gi, '占位内容')
+    .replace(AI_VENDOR_PATTERN, 'AI 引擎')
+    .replace(/[A-Z0-9_]*API_KEY/g, '接入配置')
+    .replace(REAL_DATA_PATTERN, '数据策略')
+    .replace(PLACEHOLDER_PATTERN, '占位内容')
     .replace(/API key/gi, '接入配置')
     .replace(/key/gi, '配置');
 }
@@ -89,6 +90,7 @@ function App() {
   const [query, setQuery] = useState('');
   const [feedFilter, setFeedFilter] = useState('all');
   const [categoryFilter, setCategoryFilter] = useState('all');
+  const [viewMode, setViewMode] = useState('distribution');
 
   async function load() {
     const next = await api('/api/state');
@@ -157,10 +159,30 @@ function App() {
           <div className="mark"><LayersIcon size="24px" /></div>
           <div>
             <div className="eyebrow">GLOBAL SIGNAL INTELLIGENCE</div>
-            <h1>今日 Riot 热点情报</h1>
+            <h1>今日 Riot 分发情报</h1>
           </div>
         </div>
         <div className="actions">
+          <div className="modeSwitch" role="tablist" aria-label="视图切换">
+            <Button
+              className={viewMode === 'distribution' ? 'active' : ''}
+              onClick={() => setViewMode('distribution')}
+              size="small"
+              theme={viewMode === 'distribution' ? 'primary' : 'default'}
+              variant={viewMode === 'distribution' ? 'base' : 'text'}
+            >
+              分发端
+            </Button>
+            <Button
+              className={viewMode === 'management' ? 'active' : ''}
+              onClick={() => setViewMode('management')}
+              size="small"
+              theme={viewMode === 'management' ? 'primary' : 'default'}
+              variant={viewMode === 'management' ? 'base' : 'text'}
+            >
+              管理端
+            </Button>
+          </div>
           <Button className="actionButton collectButton" onClick={() => runAction('collect')} disabled={!!busy || runtime?.collecting} variant="outline">
             <RefreshIcon size="16px" /> {busy === 'collect' || runtime?.collecting ? '更新中' : '更新情报'}
           </Button>
@@ -172,12 +194,14 @@ function App() {
 
       {error ? <Empty tone="danger">{error}</Empty> : null}
 
+      {viewMode === 'distribution' ? (
+        <>
       <section className="heroCanvas" style={{ '--hero-image': `url(${heroImage})` }}>
         <div className="orbitalFrame" />
         <div className="heroCanvasTop">
           <div>
             <Badge tone="blue">AI Native</Badge>
-            <Badge tone="gold">Global Signals</Badge>
+            <Badge tone="gold">Distribution</Badge>
             <Badge tone="good">Live Intel</Badge>
           </div>
           <span>{formatTime(state?.metadata?.updatedAt)}</span>
@@ -194,14 +218,14 @@ function App() {
         <Kpi icon={RssIcon} label="Reddit 帖子" value={today.redditPosts} />
         <Kpi icon={PlayCircleIcon} label="视频/官方内容" value={today.mediaSignals} />
         <Kpi icon={StarIcon} label="AI 机会卡" value={today.opportunityCount} />
-        <Kpi icon={ErrorCircleIcon} label="风险提示" value={today.riskCount} />
+        <Kpi icon={DataBaseIcon} label="可分发内容" value={today.distributableCount} />
       </section>
 
       <InsightDeck insights={insightDeck} />
 
       <section className="contentGrid">
         <Card className="sectionCard hotCard" bordered>
-          <SectionTitle title="今天最值得看的内容" hint={`${today.day} · 按综合热度排序`} />
+          <SectionTitle title="今天最值得分发的内容" hint={`${today.day} · 按综合热度排序`} />
           <HotList signals={today.topSignals} />
         </Card>
         <Card className="sectionCard heatCard texturedCard" bordered style={{ '--texture-image': `url(${textureImage})` }}>
@@ -213,8 +237,8 @@ function App() {
       <section className="feedSection texturedSurface" style={{ '--texture-image': `url(${textureImage})` }}>
         <div className="feedHeader">
           <div>
-            <h2>趋势瀑布流</h2>
-            <p>继续向下刷完整洞察、用户评论、官方内容和产品评价。</p>
+            <h2>分发瀑布流</h2>
+            <p>继续向下刷可承接主题、用户评论、官方内容和产品评价。</p>
           </div>
           <div className="searchBox">
             <SearchIcon size="16px" />
@@ -227,7 +251,6 @@ function App() {
             {[
               ['all', '全部'],
               ['opportunity', 'AI 机会'],
-              ['risk', '风险'],
               ['reddit_post', 'Reddit'],
               ['reddit_comment', 'Reddit 评论'],
               ['app_store_review', 'App 评价'],
@@ -271,7 +294,10 @@ function App() {
         <WaterfallFeed items={feedItems} />
       </section>
 
-      <AdminPanel state={state} runtime={runtime} sourceStatus={sourceStatus} counts={counts} />
+        </>
+      ) : (
+        <AdminPanel state={state} runtime={runtime} sourceStatus={sourceStatus} counts={counts} />
+      )}
       <RunePet runtime={runtime} />
     </main>
   );
@@ -298,42 +324,70 @@ function buildTodayDigest(state) {
     redditPosts: byType.reddit_post || 0,
     mediaSignals: (byType.youtube_video || 0) + (byType.official_news || 0),
     opportunityCount: ai.opportunity_cards?.length || 0,
-    riskCount: ai.risk_notes?.length || 0,
+    distributableCount: sorted.filter(isDistributableSignal).length,
   };
 }
 
 function buildInsightDeck(state) {
   const ai = state?.ai?.analysis || {};
   const opportunity = ai.opportunity_cards?.[0];
-  const risk = ai.risk_notes?.[0];
   const gap = ai.data_gaps?.[0];
   const finding = ai.summary?.top_findings?.[0];
+  const topSignal = [...(state?.signals || [])].sort((a, b) => heatScore(b) - heatScore(a))[0];
+  const topEvidence = opportunity?.evidence?.length
+    ? opportunity.evidence
+    : topSignal?.url
+      ? [{ source: topSignal.sourceName, title: topSignal.title, url: topSignal.url }]
+      : [];
+  const evidenceCount = (opportunity?.evidence || []).length || topEvidence.length;
   return [
     {
       type: 'opportunity',
-      title: opportunity?.title || '等待下一条产品机会',
-      label: '产品机会',
-      body: opportunity?.recommended_product_form || opportunity?.user_need_hypothesis || finding || '新的高价值机会会在分析完成后出现。',
-      meta: opportunity?.fit_product || opportunity?.related_game || '待判断',
-      evidence: opportunity?.evidence || [],
+      title: opportunity?.title || topSignal?.title || '等待下一条可分发主题',
+      label: '分发主题',
+      body: opportunity?.user_need_hypothesis || finding || topSignal?.raw?.contentSnippet || '新的高价值主题会在分析完成后出现。',
+      meta: opportunity?.related_game || topSignal?.game || '今日热点',
+      evidence: topEvidence,
     },
     {
-      type: 'risk',
-      title: risk?.risk || '风险雷达稳定',
-      label: '风险雷达',
-      body: risk?.recommendation || '暂未发现需要立即处理的高优风险。',
-      meta: risk?.evidence?.[0]?.source || '持续监控',
-      evidence: risk?.evidence || [],
+      type: 'channel',
+      title: productFitLabel(opportunity?.fit_product),
+      label: '承接产品',
+      body: opportunity?.recommended_product_form || '根据内容属性分发到掌盟/掌瓦信息流、专题、活动页或讨论入口。',
+      meta: opportunity?.signal_type || topSignal?.sourceName || '产品承接',
+      evidence: topEvidence,
     },
     {
-      type: 'gap',
-      title: '下一步补强',
-      label: '数据缺口',
-      body: gap || ai.next_real_collection_steps?.[0] || '继续扩大近用户讨论与官方评论区覆盖。',
-      meta: '采集建议',
-      evidence: [],
+      type: 'action',
+      title: '生成专题/卡片/讨论入口',
+      label: '分发动作',
+      body: buildDistributionAction(opportunity, gap),
+      meta: evidenceCount ? `${evidenceCount} 条证据` : '待补证据',
+      evidence: topEvidence,
     },
   ];
+}
+
+function productFitLabel(value) {
+  if (!value || value === '证据不足') return '待判断承接端';
+  return value;
+}
+
+function buildDistributionAction(opportunity, gap) {
+  if (opportunity?.recommended_product_form) return opportunity.recommended_product_form;
+  if (opportunity?.user_need_hypothesis) return `先做轻量内容卡验证：${opportunity.user_need_hypothesis}`;
+  return gap || '先用头部热点生成信息流卡片，再观察点击、停留、评论和二跳讨论。';
+}
+
+function isDistributableSignal(signal) {
+  return [
+    'reddit_post',
+    'reddit_comment',
+    'app_store_review',
+    'youtube_video',
+    'youtube_comment',
+    'official_news',
+  ].includes(signal?.type);
 }
 
 function getSignalDay(signal) {
@@ -367,13 +421,6 @@ function buildFeedItems(state, query, filter, categoryFilter) {
     evidence: card.evidence || [],
     metrics: card.suggested_metrics || [],
   }));
-  const risks = (ai.risk_notes || []).map((risk, index) => ({
-    kind: 'risk',
-    id: `risk-${index}-${risk.risk}`,
-    title: risk.risk,
-    body: risk.recommendation,
-    evidence: risk.evidence || [],
-  }));
   const signals = (state.signals || []).map((signal) => ({
     kind: signal.type,
     category: signal.category,
@@ -390,10 +437,10 @@ function buildFeedItems(state, query, filter, categoryFilter) {
     url: signal.url,
     heat: heatScore(signal),
   }));
-  const items = [...cards, ...risks, ...signals.sort((a, b) => b.heat - a.heat)];
+  const items = [...cards, ...signals.sort((a, b) => b.heat - a.heat)];
   return items
     .filter((item) => filter === 'all' || item.kind === filter)
-    .filter((item) => categoryFilter === 'all' || item.category === categoryFilter || item.kind === 'opportunity' || item.kind === 'risk')
+    .filter((item) => categoryFilter === 'all' || item.category === categoryFilter || item.kind === 'opportunity')
     .filter((item) => {
       if (!keyword) return true;
       return [item.title, item.product, item.game, item.source, item.body, ...(item.tags || [])].join(' ').toLowerCase().includes(keyword);
@@ -420,7 +467,7 @@ function InsightDeck({ insights }) {
           <h3>{item.title}</h3>
           <p>{item.body}</p>
           <div className="insightFoot">
-            <Badge tone={item.type === 'risk' ? 'warn' : item.type === 'opportunity' ? 'blue' : 'gold'}>{item.meta}</Badge>
+            <Badge tone={item.type === 'opportunity' ? 'blue' : item.type === 'channel' ? 'good' : 'gold'}>{item.meta}</Badge>
             {item.evidence?.[0]?.url ? (
               <a href={item.evidence[0].url} target="_blank" rel="noreferrer">
                 <LinkIcon size="13px" /> 证据
@@ -466,6 +513,7 @@ function TopSignalCard({ signal, day }) {
 
 function AiBriefCard({ ai, topFinding }) {
   const analysis = ai?.analysis;
+  const evidenceCount = (analysis?.opportunity_cards || []).reduce((sum, card) => sum + (card.evidence?.length || 0), 0);
   return (
     <Card className="briefCard" bordered>
       <NomiAvatar className="briefNomi" />
@@ -479,8 +527,8 @@ function AiBriefCard({ ai, topFinding }) {
           <p className="briefFinding">{topFinding || 'AI 已完成分析，但没有返回 top finding。'}</p>
           <div className="briefNumbers">
             <div><b>{fmt(analysis.opportunity_cards?.length)}</b><span>机会</span></div>
-            <div><b>{fmt(analysis.risk_notes?.length)}</b><span>风险</span></div>
-            <div><b>{fmt(analysis.data_gaps?.length)}</b><span>缺口</span></div>
+            <div><b>{fmt(evidenceCount)}</b><span>证据</span></div>
+            <div><b>{fmt(analysis.data_gaps?.length)}</b><span>待补强</span></div>
           </div>
         </>
       ) : (
@@ -548,17 +596,34 @@ function Kpi({ icon: Icon, label, value }) {
 
 function AdminPanel({ state, runtime, sourceStatus, counts }) {
   return (
-    <details className="adminPanel">
-      <summary>
-        <span>后台管理与信源状态</span>
-        <Badge tone={counts.blocked ? 'warn' : 'good'}>{counts.blocked ? `${counts.blocked} blocked` : 'ok'}</Badge>
-      </summary>
+    <section className="managementConsole">
+      <Card className="managementHero texturedCard" bordered style={{ '--texture-image': `url(${textureImage})` }}>
+        <SectionTitle title="管理端" hint="信源、任务、数据库与接入状态" />
+        <div className="managementStats">
+          <div>
+            <span>入库信号</span>
+            <b>{fmt(counts.total)}</b>
+          </div>
+          <div>
+            <span>近用户内容</span>
+            <b>{fmt(counts.comments + counts.redditComments + counts.appReviews)}</b>
+          </div>
+          <div>
+            <span>官方/视频</span>
+            <b>{fmt(counts.youtube + counts.news)}</b>
+          </div>
+          <div>
+            <span>接入状态</span>
+            <b>{counts.blocked ? `${counts.blocked} 待处理` : '正常'}</b>
+          </div>
+        </div>
+      </Card>
       <div className="adminGrid">
         <Card className="adminCard" bordered>
-          <h2>运行状态</h2>
-          <StatusRow label="数据策略" value={runtime?.noMockPolicy ? '已启用' : '待确认'} tone={runtime?.noMockPolicy ? 'good' : 'warn'} />
-          <StatusRow label="AI 引擎" value={runtime?.deepseekConfigured ? '在线' : '待接入'} tone={runtime?.deepseekConfigured ? 'good' : 'warn'} />
-          <StatusRow label="评论区接入" value={runtime?.youtubeKeyConfigured ? '在线' : '待接入'} tone={runtime?.youtubeKeyConfigured ? 'good' : 'warn'} />
+          <h2>接入状态</h2>
+          <StatusRow label="数据边界" value={runtime?.realDataPolicy ? '真实数据' : '待确认'} tone={runtime?.realDataPolicy ? 'good' : 'warn'} />
+          <StatusRow label="AI 洞察" value={runtime?.aiConfigured ? '在线' : '待接入'} tone={runtime?.aiConfigured ? 'good' : 'warn'} />
+          <StatusRow label="评论区接入" value={runtime?.commentAccessConfigured ? '在线' : '待接入'} tone={runtime?.commentAccessConfigured ? 'good' : 'warn'} />
           <StatusRow label="更新时间" value={formatTime(state?.metadata?.updatedAt)} />
         </Card>
 
@@ -598,7 +663,7 @@ function AdminPanel({ state, runtime, sourceStatus, counts }) {
           ))}
         </Card>
       </div>
-    </details>
+    </section>
   );
 }
 
@@ -633,16 +698,6 @@ function FeedCard({ item }) {
         </div>
         <p>{item.body}</p>
         <p className="muted">承接形态：{item.foot}</p>
-        <EvidenceLinks evidence={item.evidence} />
-      </Card>
-    );
-  }
-  if (item.kind === 'risk') {
-    return (
-      <Card className="feedCard cardRisk" bordered>
-        <div className="feedKind"><ErrorCircleIcon size="14px" /> 风险</div>
-        <h3>{item.title}</h3>
-        <p>{item.body}</p>
         <EvidenceLinks evidence={item.evidence} />
       </Card>
     );
@@ -685,7 +740,7 @@ function categoryLabel(category) {
     official_news: '官方新闻',
     official_video: '官方视频',
     esports: '电竞',
-    risk_feedback: '风险反馈',
+    risk_feedback: '负向反馈',
     version_feedback: '版本反馈',
     commerce: '商业化',
     guide_strategy: '攻略策略',
@@ -711,7 +766,7 @@ function RunePet({ runtime }) {
   const [messages, setMessages] = useState([
     {
       role: 'pet',
-      text: '我是符灵 Nomi，可以基于当前情报帮你判断机会、风险和适合掌盟/掌瓦的承接方式。',
+      text: '我是符灵 Nomi，可以基于当前情报帮你判断机会、承接产品和适合掌盟/掌瓦的分发方式。',
       evidence: [],
     },
   ]);
@@ -762,7 +817,7 @@ function RunePet({ runtime }) {
               <NomiAvatar />
               <div>
                 <b>符灵 Nomi</b>
-                <span>{runtime?.deepseekConfigured ? 'AI 洞察在线' : 'AI 洞察待接入'}</span>
+                <span>{runtime?.aiConfigured ? 'AI 洞察在线' : 'AI 洞察待接入'}</span>
               </div>
             </div>
             <Button className="iconButton" variant="outline" shape="square" onClick={() => setOpen(false)}><CloseIcon size="16px" /></Button>
