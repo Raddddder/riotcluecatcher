@@ -1,0 +1,3 @@
+scope,product,platform,source_type,country,source_name,app_id,url,priority,collection_method,coverage_focus,confidence,notes
+deep,掌盟,App Store,user_review,cn,掌上英雄联盟,475666808,https://itunes.apple.com/cn/rss/customerreviews/id=475666808/sortBy=mostRecent/json,P0,apple_customer_reviews_rss,真实用户对掌盟 App 的评分与评价,high,公开 Apple customer reviews RSS
+deep,掌瓦,App Store,user_review,cn,掌上无畏契约,6474118091,https://itunes.apple.com/cn/rss/customerreviews/id=6474118091/sortBy=mostRecent/json,P0,apple_customer_reviews_rss,真实用户对掌瓦 App 的评分与评价,high,公开 Apple customer reviews RSS

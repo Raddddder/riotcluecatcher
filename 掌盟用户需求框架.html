@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>掌盟 用户需求框架</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:#08111e;color:#c8aa6e;
+  padding:20px 14px;min-height:100vh;
+}
+.wrap{max-width:1000px;margin:0 auto}
+
+.hdr{
+  background:linear-gradient(135deg,#0a1428,#091428);
+  border:1px solid #c8aa6e55;border-radius:14px;
+  padding:18px 22px;margin-bottom:18px;
+  display:flex;align-items:center;gap:14px;
+}
+.hicon{
+  width:50px;height:50px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(160deg,#0a1e3d,#061020);
+  border:1.5px solid #c8aa6e;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;
+}
+.hicon-zh{font-size:9.5px;font-weight:700;color:#c8aa6e;letter-spacing:.5px}
+.hicon-en{font-size:5.5px;font-weight:600;color:#a08040;letter-spacing:.3px;margin-top:2px}
+.hicon-star{position:absolute;bottom:-2px;right:-2px;width:13px;height:13px;background:#c8aa6e;border-radius:3px;display:flex;align-items:center;justify-content:center}
+.hicon-star::before{content:'✦';font-size:7px;color:#0a1428}
+.htitle{font-size:17px;font-weight:700;color:#c8aa6e}
+.hsub{font-size:11px;color:#5b7fa6;margin-top:3px}
+.hright{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.hbadge{background:#0a1e3d;border:1px solid #c8aa6e55;border-radius:6px;padding:3px 10px;font-size:11px;color:#c8aa6e;white-space:nowrap}
+
+.col-hdrs{display:grid;grid-template-columns:160px 200px 1fr 90px 90px;gap:8px;margin-bottom:10px;padding:0 2px}
+.col-hdr{font-size:10px;font-weight:700;color:#c8aa6e99;letter-spacing:.08em;text-transform:uppercase;padding:0 10px}
+
+.domains{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.dtab{
+  padding:6px 14px;border-radius:20px;
+  border:1px solid #c8aa6e44;
+  font-size:12px;font-weight:600;cursor:pointer;
+  background:#0a1428;color:#8a9bb5;
+  transition:all .13s;white-space:nowrap;user-select:none;
+}
+.dtab:hover{border-color:#c8aa6e88;color:#c8aa6e}
+.dtab.on{color:#0a1428;border-color:transparent;font-weight:700}
+
+.rows{display:flex;flex-direction:column;gap:3px}
+
+.row{
+  display:grid;
+  grid-template-columns:160px 200px 1fr 90px 90px;
+  gap:8px;align-items:stretch;
+  border-radius:8px;overflow:hidden;
+  border:1px solid transparent;
+  transition:border-color .15s;
+  cursor:default;
+}
+.row:hover{border-color:#c8aa6e33}
+
+.cell{padding:9px 11px;font-size:12.5px;line-height:1.5;display:flex;align-items:center}
+
+.c0{
+  font-weight:700;font-size:12px;letter-spacing:.02em;
+  justify-content:center;text-align:center;
+  border-radius:7px 0 0 7px;
+}
+.c1{
+  background:#0c1a2e;border-left:2px solid #c8aa6e22;
+  font-size:12px;color:#9aaec4;font-style:italic;
+}
+.c1 b{color:#c8aa6e;font-style:normal;font-weight:600}
+
+.c2{background:#091426;gap:6px;flex-wrap:wrap}
+.feat{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:11.5px;color:#c8aa6e;
+  background:#c8aa6e14;border:1px solid #c8aa6e33;
+  border-radius:5px;padding:2px 8px;white-space:nowrap;
+}
+.feat.ai{border-color:#f472b644;background:#f472b614;color:#f9a8d4}
+.feat.new{border-color:#4a9eff44;background:#4a9eff14;color:#93c5fd}
+
+.c3{background:#091020;font-size:11px;color:#7ea7d4;flex-direction:column;align-items:flex-start;gap:3px}
+.rtag{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600;margin-bottom:1px}
+
+.c4{background:#08101e;font-size:11px;color:#4ecb8d;flex-direction:column;align-items:flex-start;gap:3px;border-radius:0 7px 7px 0}
+.ctag{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600}
+
+.dom-perf{background:#0f2340;color:#4a9eff}
+.dom-grow{background:#0f2018;color:#4ecb8d}
+.dom-asset{background:#1a1506;color:#c8aa6e}
+.dom-info{background:#1a0f0a;color:#fb923c}
+.dom-social{background:#130f20;color:#a78bfa}
+
+.r-data{background:#1a2a40;color:#7ea7d4}
+.r-insight{background:#1a1f0a;color:#a3e635}
+.r-engage{background:#1a0f1a;color:#c084fc}
+.r-buy{background:#1a1200;color:#fbbf24}
+.r-share{background:#0f1a10;color:#4ade80}
+
+.cv-retention{background:#0f1e30;color:#38bdf8}
+.cv-dau{background:#0f1a10;color:#4ade80}
+.cv-revenue{background:#1a1200;color:#fbbf24}
+.cv-viral{background:#1a0f1a;color:#e879f9}
+.cv-nps{background:#0f1a10;color:#6ee7b7}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:#0a1428}
+::-webkit-scrollbar-thumb{background:#c8aa6e44;border-radius:3px}
+
+.table-wrap{overflow-x:auto;border-radius:10px;border:1px solid #c8aa6e22}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hdr">
+    <div class="hicon">
+      <div class="hicon-zh">英雄联盟</div>
+      <div class="hicon-en">LEAGUE OF LEGENDS</div>
+      <div class="hicon-star"></div>
+    </div>
+    <div>
+      <div class="htitle">掌盟 · 用户需求层级框架</div>
+      <div class="hsub">需求层 → 具体 Query → 对应功能 → 结果 → 转化</div>
+    </div>
+    <div class="hright">
+      <span class="hbadge">5大需求域</span>
+      <span class="hbadge">14个Query</span>
+      <span class="hbadge">30+功能点</span>
+    </div>
+  </div>
+
+  <div class="domains">
+    <div class="dtab on"  style="background:#4a9eff;border-color:#4a9eff" onclick="filter('all',this)">全部</div>
+    <div class="dtab" data-dom="perf"   onclick="filter('perf',this)">⚔️ 自我认知</div>
+    <div class="dtab" data-dom="grow"   onclick="filter('grow',this)">📈 自我提高</div>
+    <div class="dtab" data-dom="asset"  onclick="filter('asset',this)">💎 资产收藏</div>
+    <div class="dtab" data-dom="info"   onclick="filter('info',this)">📡 信息生态</div>
+    <div class="dtab" data-dom="social" onclick="filter('social',this)">👥 社交互动</div>
+  </div>
+
+  <div class="col-hdrs">
+    <div class="col-hdr">需求层</div>
+    <div class="col-hdr">具体 Query</div>
+    <div class="col-hdr">对应功能</div>
+    <div class="col-hdr">结果</div>
+    <div class="col-hdr">转化</div>
+  </div>
+
+  <div class="table-wrap">
+  <div class="rows" id="rows">
+
+    <div class="row" data-dom="perf">
+      <div class="cell c0 dom-perf" style="grid-row:span 3">⚔️<br>自我认知</div>
+      <div class="cell c1"><b>我打得怎么样？</b><br>战绩 / 段位查询</div>
+      <div class="cell c2">
+        <span class="feat">战绩总览</span>
+        <span class="feat">对局表现</span>
+        <span class="feat new">能力雷达图</span>
+        <span class="feat ai">AI战绩标签</span>
+      </div>
+      <div class="cell c3"><span class="rtag r-data">数据消费</span><span class="rtag r-insight">自我洞察</span></div>
+      <div class="cell c4"><span class="ctag cv-retention">留存 ↑</span><span class="ctag cv-dau">DAU ↑</span></div>
+    </div>
+
+    <div class="row" data-dom="perf">
+      <div class="cell c1"><b>我擅长什么？</b><br>英雄 / 位置胜率</div>
+      <div class="cell c2">
+        <span class="feat">历史数据</span>
+        <span class="feat">英雄数据</span>
+        <span class="feat">生涯数据</span>
+        <span class="feat">七星图</span>
+      </div>
+      <div class="cell c3"><span class="rtag r-insight">深度洞察</span></div>
+      <div class="cell c4"><span class="ctag cv-retention">留存 ↑</span></div>
+    </div>
+
+    <div class="row" data-dom="grow">
+      <div class="cell c0 dom-grow" style="grid-row:span 3">📈<br>自我提高</div>
+      <div class="cell c1"><b>这把怎么玩？</b><br>对局前快速决策</div>
+      <div class="cell c2">
+        <span class="feat new">BP/对局分析</span>
+        <span class="feat new">对战助手</span>
+        <span class="feat ai">实时符文推荐</span>
+        <span class="feat">阵容推荐</span>
+      </div>
+      <div class="cell c3"><span class="rtag r-insight">决策辅助</span></div>
+      <div class="cell c4"><span class="ctag cv-dau">场景渗透↑</span></div>
+    </div>
+
+    <div class="row" data-dom="grow">
+      <div class="cell c1"><b>怎么玩这个英雄？</b><br>英雄攻略查询</div>
+      <div class="cell c2">
+        <span class="feat">出装推荐</span>
+        <span class="feat">符文推荐</span>
+        <span class="feat">英雄玩法攻略</span>
+        <span class="feat">克制关系</span>
+      </div>
+      <div class="cell c3"><span class="rtag r-insight">学习提升</span></div>
+      <div class="cell c4"><span class="ctag cv-retention">留存 ↑</span></div>
+    </div>
+
+    <div class="row" data-dom="grow">
+      <div class="cell c1"><b>怎么赢游戏？</b><br>版本节奏 / 策略</div>
+      <div class="cell c2">
+        <span class="feat">英雄强度榜</span>
+        <span class="feat">游戏攻略</span>
+        <span class="feat">版本解读</span>
+        <span class="feat ai">AI下棋助手</span>
+      </div>
+      <div class="cell c3"><span class="rtag r-insight">策略获取</span></div>
+      <div class="cell c4"><span class="ctag cv-dau">DAU ↑</span></div>
+    </div>
+
+    <div class="row" data-dom="asset">
+      <div class="cell c0 dom-asset" style="grid-row:span 3">💎<br>资产收藏</div>
+      <div class="cell c1"><b>最近有什么皮肤/活动？</b><br>新内容发现</div>
+      <div class="cell c2">
+        <span class="feat">新皮肤资讯</span>
+        <span class="feat new">活动界面</span>
+        <span class="feat">通行证进度</span>
+      </div>
+      <div class="cell c3"><span class="rtag r-engage">内容种草</span></div>
+      <div class="cell c4"><span class="ctag cv-revenue">付费转化↑</span></div>
+    </div>
+
+    <div class="row" data-dom="asset">
+      <div class="cell c1"><b>我有哪些皮肤？</b><br>资产盘点</div>
+      <div class="cell c2">
+        <span class="feat">皮肤展示页</span>
+        <span class="feat">资产展馆</span>
+        <span class="feat new">收藏分查看</span>
+        <span class="feat new">臻彩皮肤背景</span>
+      </div>
+      <div class="cell c3"><span class="rtag r-data">资产感知</span></div>
+      <div class="cell c4"><span class="ctag cv-nps">满意度↑</span></div>
+    </div>
+
+    <div class="row" data-dom="asset">
+      <div class="cell c1"><b>想买新皮肤了</b><br>购买决策</div>
+      <div class="cell c2">
+        <span class="feat">游戏商城</span>
+        <span class="feat">皮肤推荐</span>
+        <span class="feat">每日签到福利</span>
+      </div>
+      <div class="cell c3"><span class="rtag r-buy">购买意图</span></div>
+      <div class="cell c4"><span class="ctag cv-revenue">GMV ↑</span></div>
+    </div>
+
+    <div class="row" data-dom="info">
+      <div class="cell c0 dom-info" style="grid-row:span 3">📡<br>信息生态</div>
+      <div class="cell c1"><b>版本更新了啥？</b><br>版本信息获取</div>
+      <div class="cell c2">
+        <span class="feat">版本公告</span>
+        <span class="feat">改动解读</span>
+        <span class="feat">周免英雄首发</span>
+      </div>
+      <div class="cell c3"><span class="rtag r-data">信息消费</span></div>
+      <div class="cell c4"><span class="ctag cv-dau">DAU ↑</span></div>
+    </div>
+
+    <div class="row" data-dom="info">
+      <div class="cell c1"><b>有什么比赛？</b><br>赛事发现</div>
+      <div class="cell c2">
+        <span class="feat">电竞赛程</span>
+        <span class="feat">赛程订阅提醒</span>
+        <span class="feat">热点信息流</span>
+        <span class="feat ai">AI观赛助手</span>
+      </div>
+      <div class="cell c3"><span class="rtag r-engage">兴趣激活</span></div>
+      <div class="cell c4"><span class="ctag cv-retention">留存 ↑</span></div>
+    </div>
+
+    <div class="row" data-dom="info">
+      <div class="cell c1"><b>战况如何？</b><br>赛事实时追踪</div>
+      <div class="cell c2">
+        <span class="feat">赛事直播</span>
+        <span class="feat new">直播回看/字幕</span>
+        <span class="feat new">选手评分</span>
+        <span class="feat">电竞战报</span>
+      </div>
+      <div class="cell c3"><span class="rtag r-engage">深度观看</span></div>
+      <div class="cell c4"><span class="ctag cv-dau">时长↑</span></div>
+    </div>
+
+    <div class="row" data-dom="social">
+      <div class="cell c0 dom-social" style="grid-row:span 4">👥<br>社交互动</div>
+      <div class="cell c1"><b>想分享战绩</b><br>战绩对外展示</div>
+      <div class="cell c2">
+        <span class="feat">战绩分享</span>
+        <span class="feat new">战绩表情赠送</span>
+        <span class="feat new">英雄时刻录屏</span>
+      </div>
+      <div class="cell c3"><span class="rtag r-share">社交传播</span></div>
+      <div class="cell c4"><span class="ctag cv-viral">裂变↑</span></div>
+    </div>
+
+    <div class="row" data-dom="social">
+      <div class="cell c1"><b>想分享收藏</b><br>皮肤/资产炫耀</div>
+      <div class="cell c2">
+        <span class="feat">皮肤分享</span>
+        <span class="feat">资产分享</span>
+        <span class="feat new">云顶三星录屏</span>
+      </div>
+      <div class="cell c3"><span class="rtag r-share">社交传播</span></div>
+      <div class="cell c4"><span class="ctag cv-viral">裂变↑</span><span class="ctag cv-revenue">GMV ↑</span></div>
+    </div>
+
+    <div class="row" data-dom="social">
+      <div class="cell c1"><b>想吐槽队友</b><br>情绪表达/讨论</div>
+      <div class="cell c2">
+        <span class="feat">发帖讨论</span>
+        <span class="feat">盟友圈</span>
+        <span class="feat new">超话/主持人</span>
+        <span class="feat">玩家印象标签</span>
+      </div>
+      <div class="cell c3"><span class="rtag r-engage">情绪释放</span></div>
+      <div class="cell c4"><span class="ctag cv-dau">DAU ↑</span><span class="ctag cv-retention">留存↑</span></div>
+    </div>
+
+    <div class="row" data-dom="social">
+      <div class="cell c1"><b>想二次创作</b><br>UGC内容生产</div>
+      <div class="cell c2">
+        <span class="feat new">一键成片</span>
+        <span class="feat new">创作者认证</span>
+        <span class="feat">社交空间</span>
+        <span class="feat">好友动态</span>
+      </div>
+      <div class="cell c3"><span class="rtag r-share">UGC生态</span></div>
+      <div class="cell c4"><span class="ctag cv-viral">裂变↑</span><span class="ctag cv-nps">NPS↑</span></div>
+    </div>
+
+  </div>
+  </div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:11px;color:#5b7fa6">
+    <span style="color:#93c5fd">● NEW 近期新增</span>
+    <span style="color:#f9a8d4">● AI AI能力</span>
+    <span style="color:#4a9eff">● 结果 = 用户行为结果</span>
+    <span style="color:#4ecb8d">● 转化 = 产品/商业价值</span>
+  </div>
+
+</div>
+
+<script>
+var domColors={perf:"#4a9eff",grow:"#4ecb8d",asset:"#c8aa6e",info:"#fb923c",social:"#a78bfa",all:"#4a9eff"};
+function filter(dom,el){
+  document.querySelectorAll(".dtab").forEach(function(t){
+    t.classList.remove("on");
+    t.style.background="";t.style.borderColor="";t.style.color="";
+  });
+  el.classList.add("on");
+  var col=domColors[dom]||"#4a9eff";
+  el.style.background=col;el.style.borderColor=col;el.style.color="#0a1428";
+  document.querySelectorAll(".row").forEach(function(r){
+    r.style.display=(dom==="all"||r.dataset.dom===dom)?"":"none";
+  });
+}
+</script>
+</body>
+</html>

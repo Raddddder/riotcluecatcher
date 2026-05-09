@@ -1,0 +1,5 @@
+game,server,version,event_type,event_name,date,related_entities,notes
+英雄联盟,外服,16.10,patch,版本更新,2026-05-01,"英雄A;装备B",示例
+英雄联盟,国服,16.10,patch,版本更新,2026-05-08,"英雄A;装备B",示例
+无畏契约,外服,11.00,patch,地图改动,2026-05-02,"地图A;特工B",示例
+

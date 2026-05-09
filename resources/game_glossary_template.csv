@@ -1,0 +1,5 @@
+game,entity_type,cn_name,en_name,aliases,region_specific,notes
+英雄联盟,hero,亚索,Yasuo,"yas;快乐风男",false,示例
+无畏契约,agent,捷风,Jett,"jett;风女",false,示例
+云顶之弈,system,强化符文,Augment,"augment;海克斯",false,示例
+

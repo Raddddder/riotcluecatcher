@@ -1,0 +1,39 @@
+scope,game,platform,account_type,region,account_name,handle_or_channel_id,url,comment_area_priority,comment_access,source_url,confidence,notes
+deep,Riot Games,X,official,global,Riot Games,@riotgames,https://x.com/riotgames,P0,api_or_paid_access_needed,https://www.riotgames.com/en,high,Riot 官网 footer 指向 Twitter/X
+deep,Riot Games,Instagram,official,global,Riot Games,@riotgames,https://www.instagram.com/riotgames/,P1,business_or_platform_permission_needed,https://www.riotgames.com/en,high,Riot 官网 footer 指向 Instagram
+deep,Riot Games,TikTok,official,global,Riot Games,@riotgames,https://www.tiktok.com/@riotgames,P1,business_or_platform_permission_needed,https://www.riotgames.com/en,high,Riot 官网 footer 指向 TikTok
+deep,Riot Games,Facebook,official,global,Riot Games,RiotGames,https://www.facebook.com/RiotGames/,P2,business_or_platform_permission_needed,https://www.riotgames.com/en,high,Riot 官网 footer 指向 Facebook
+deep,Riot Games,YouTube,official,global,Riot Games,riotgames,https://www.youtube.com/riotgames,P0,youtube_data_api_possible,https://www.riotgames.com/en,high,Riot 官网 footer 指向 YouTube
+deep,英雄联盟,Linktree,official,global,League of Legends,@leagueoflegends,https://linktr.ee/LeagueofLegends,P1,not_primary,https://linktr.ee/LeagueofLegends,high,官方 Linktree 聚合 X/Instagram/TikTok/YouTube/Facebook/Discord/Twitch
+deep,英雄联盟,X,official,global,League of Legends,@LeagueOfLegends,https://x.com/LeagueOfLegends,P0,api_or_paid_access_needed,https://www.leagueoflegends.com/en-us/news/community/join-the-community/,high,League 官方社区页指向 Twitter/X
+deep,英雄联盟,Instagram,official,global,League of Legends,@leagueoflegends,https://www.instagram.com/leagueoflegends/,P1,business_or_platform_permission_needed,https://www.leagueoflegends.com/en-us/news/community/join-the-community/,high,League 官方社区页指向 Instagram
+deep,英雄联盟,YouTube,official,global,League of Legends,RiotGamesInc,https://www.youtube.com/user/RiotGamesInc/featured,P0,youtube_data_api_possible,https://www.leagueoflegends.com/en-us/news/community/join-the-community/,high,League 官方社区页指向 YouTube
+deep,英雄联盟,Twitch,official,global,Riot Games,riotgames,https://www.twitch.tv/riotgames/,P1,live_capture_only,https://www.leagueoflegends.com/en-us/news/community/join-the-community/,high,League 官方社区页指向 Twitch
+deep,英雄联盟,Discord,official,global,League of Legends,leagueoflegends,https://discord.com/invite/leagueoflegends,P2,permission_needed,https://www.leagueoflegends.com/en-us/news/community/join-the-community/,high,官方 Discord 不建议作为 MVP 采集源
+deep,无畏契约,Linktree,official,global,VALORANT,@playvalorant,https://linktr.ee/playvalorant,P1,not_primary,https://linktr.ee/playvalorant,high,官方 Linktree 聚合 X/Instagram/TikTok/Facebook/Threads/Discord/Twitch
+deep,无畏契约,X,official,global,VALORANT,@VALORANT,https://x.com/VALORANT,P0,api_or_paid_access_needed,https://linktr.ee/playvalorant,high,VALORANT 官方 Linktree
+deep,无畏契约,YouTube,official,global,VALORANT,@valorant,https://www.youtube.com/@valorant,P0,youtube_data_api_possible,https://linktr.ee/playvalorant,medium,需用 YouTube API 二次确认 channel ID
+deep,无畏契约,Instagram,official,global,VALORANT,@playvalorant,https://www.instagram.com/playvalorant/,P1,business_or_platform_permission_needed,https://linktr.ee/playvalorant,medium,需二次确认评论权限
+deep,无畏契约,TikTok,official,global,VALORANT,@valorant,https://www.tiktok.com/@valorant,P1,business_or_platform_permission_needed,https://linktr.ee/playvalorant,medium,需二次确认评论权限
+deep,无畏契约,Twitch,official,global,VALORANT,valorant,https://www.twitch.tv/valorant,P1,live_capture_only,https://linktr.ee/playvalorant,medium,适合赛事/直播节点实时弹幕监测
+deep,无畏契约电竞,Linktree,official,global,VALORANT Esports,@valorantesports,https://linktr.ee/valorantesports,P1,not_primary,https://linktr.ee/valorantesports,high,官方 VCT/VALORANT Esports 聚合页
+deep,无畏契约电竞,X,official,global,VALORANT Esports,@ValorantEsports,https://x.com/ValorantEsports,P0,api_or_paid_access_needed,https://linktr.ee/valorantesports,medium,赛事评论区和转发讨论价值高
+deep,无畏契约电竞,YouTube,official,global,VALORANT Esports,@valorantesports,https://www.youtube.com/@valorantesports,P0,youtube_data_api_possible,https://linktr.ee/valorantesports,medium,需用 YouTube API 二次确认 channel ID
+deep,云顶之弈,Linktree,official,global,Teamfight Tactics,@playtft,https://linktr.ee/playtft,P1,not_primary,https://linktr.ee/playtft,high,官方 Linktree 聚合 X/TikTok/Instagram/YouTube/Facebook/Twitch
+deep,云顶之弈,X,official,global,Teamfight Tactics,@TFT,https://x.com/TFT,P0,api_or_paid_access_needed,https://x.com/TFT,high,X 页面显示官方账号与 linktr.ee/playtft
+deep,云顶之弈,YouTube,official,global,Teamfight Tactics,@playtft,https://www.youtube.com/@playtft,P0,youtube_data_api_possible,https://linktr.ee/playtft,medium,需用 YouTube API 二次确认 channel ID
+deep,云顶之弈,Instagram,official,global,Teamfight Tactics,@playtft,https://www.instagram.com/playtft/,P1,business_or_platform_permission_needed,https://linktr.ee/playtft,medium,需二次确认评论权限
+deep,云顶之弈,TikTok,official,global,Teamfight Tactics,@playtft,https://www.tiktok.com/@playtft,P1,business_or_platform_permission_needed,https://linktr.ee/playtft,medium,短视频评论适合后续接入
+deep,英雄联盟手游,Linktree,official,global,Wild Rift,@wildrift,https://linktr.ee/wildrift,P1,not_primary,https://linktr.ee/wildrift,high,官方 Linktree 聚合 X/Instagram/YouTube/Facebook
+deep,英雄联盟手游,X,official,global,Wild Rift,@wildrift,https://x.com/wildrift,P0,api_or_paid_access_needed,https://linktr.ee/wildrift,medium,需二次确认账号地区与全球账号关系
+deep,英雄联盟手游,YouTube,official,global,Wild Rift,@wildrift,https://www.youtube.com/@wildrift,P0,youtube_data_api_possible,https://linktr.ee/wildrift,medium,需用 YouTube API 二次确认 channel ID
+deep,英雄联盟手游,Instagram,official,global,Wild Rift,@playwildrift,https://www.instagram.com/playwildrift/,P1,business_or_platform_permission_needed,https://linktr.ee/wildrift,medium,需二次确认评论权限
+light,Legends of Runeterra,Linktree,official,global,Legends of Runeterra,@legendsofruneterra,https://linktr.ee/legendsofruneterra,P2,not_primary,https://linktr.ee/legendsofruneterra,high,外服专属轻量监测
+light,Legends of Runeterra,X,official,global,Legends of Runeterra,@PlayRuneterra,https://x.com/PlayRuneterra,P2,api_or_paid_access_needed,https://linktr.ee/legendsofruneterra,medium,轻量收集关键公告和评论区异常
+light,Legends of Runeterra,YouTube,official,global,Legends of Runeterra,@legendsofruneterra,https://www.youtube.com/@legendsofruneterra,P2,youtube_data_api_possible,https://linktr.ee/legendsofruneterra,medium,轻量收集关键视频评论
+light,2XKO,Website,official,global,2XKO,,https://2xko.riotgames.com/en-us/,P2,news_scrape_possible,https://2xko.riotgames.com/en-us/,high,外服专属轻量监测；官网有新闻和 YouTube 视频入口
+light,2XKO,X,official,global,2XKO,@Play2XKO,https://x.com/Play2XKO,P2,api_or_paid_access_needed,https://2xko.riotgames.com/en-us/,medium,需二次确认社媒聚合页
+light,2XKO,YouTube,official,global,2XKO,@2XKO,https://www.youtube.com/@2XKO,P2,youtube_data_api_possible,https://2xko.riotgames.com/en-us/,medium,需用 YouTube API 二次确认 channel ID
+light,Riftbound,Linktree,official,global,Riftbound,@riftbound,https://linktr.ee/riftbound,P2,not_primary,https://linktr.ee/riftbound,high,官方 Linktree 显示 YouTube/Instagram/Facebook/TikTok/X/Bluesky
+light,Riftbound,X,official,global,Riftbound,@riftbound,https://x.com/riftbound,P2,api_or_paid_access_needed,https://linktr.ee/riftbound,medium,轻量收集关键公告和评论区异常
+light,Riftbound,YouTube,official,global,Riftbound,@riftbound,https://www.youtube.com/@riftbound,P2,youtube_data_api_possible,https://linktr.ee/riftbound,medium,需用 YouTube API 二次确认 channel ID

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>掌上英雄联盟 版本时间线</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:#0a0e1a;
+  color:#c8aa6e;
+  padding:20px 14px;
+  min-height:100vh;
+}
+.wrap{max-width:760px;margin:0 auto}
+
+/* LOL gold border utility */
+.gold-border{border:1px solid #c8aa6e44}
+
+/* ── Header ── */
+.hdr{
+  background:linear-gradient(135deg,#0a1428 0%,#091428 60%,#0a1a35 100%);
+  border-radius:14px;
+  padding:18px 20px;
+  margin-bottom:14px;
+  border:1px solid #c8aa6e55;
+  display:flex;align-items:center;gap:14px;
+  position:relative;overflow:hidden;
+}
+.hdr::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(200,170,110,.08) 0%,transparent 60%);
+  pointer-events:none;
+}
+/* LOL-style icon: dark blue bg + gold text */
+.hicon{
+  width:52px;height:52px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(160deg,#0a1e3d 0%,#061020 100%);
+  border:1.5px solid #c8aa6e;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;
+}
+.hicon-zh{font-size:10px;font-weight:700;color:#c8aa6e;letter-spacing:1px;line-height:1}
+.hicon-en{font-size:6px;font-weight:600;color:#a08040;letter-spacing:.5px;margin-top:2px;line-height:1}
+.hicon-star{
+  position:absolute;bottom:-2px;right:-2px;
+  width:14px;height:14px;background:#c8aa6e;border-radius:3px;
+  display:flex;align-items:center;justify-content:center;
+}
+.hicon-star::before{content:'✦';font-size:7px;color:#0a1428;line-height:1}
+.htitle{font-size:16px;font-weight:700;color:#c8aa6e}
+.hsub{font-size:11px;color:#5b7fa6;margin-top:3px}
+.hbadge{
+  margin-left:auto;
+  background:#0a1e3d;border:1px solid #c8aa6e66;
+  border-radius:6px;padding:3px 10px;
+  font-size:11px;color:#c8aa6e;white-space:nowrap;
+}
+
+/* ── Stats ── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.stat{
+  background:#0a1428;border:1px solid #c8aa6e33;border-radius:10px;
+  padding:10px;text-align:center;
+}
+.sn{font-size:20px;font-weight:700;color:#c8aa6e}
+.sl{font-size:10px;color:#5b7fa6;margin-top:1px}
+
+/* ── Legend ── */
+.legend{
+  display:flex;gap:10px;flex-wrap:wrap;
+  background:#0a1428;border:1px solid #c8aa6e22;border-radius:9px;
+  padding:10px 14px;margin-bottom:12px;
+}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:#8a9bb5}
+.ld{width:7px;height:7px;border-radius:50%}
+
+/* ── Filters ── */
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.ftag{
+  padding:5px 13px;border-radius:14px;
+  border:1px solid #c8aa6e44;
+  font-size:12px;cursor:pointer;
+  background:#0a1428;color:#8a9bb5;
+  transition:all .13s;white-space:nowrap;user-select:none;
+}
+.ftag:hover{border-color:#c8aa6e99;color:#c8aa6e}
+.ftag.on{background:#c8aa6e;color:#0a1428;border-color:#c8aa6e;font-weight:600}
+
+/* ── Timeline ── */
+.tl{position:relative;padding-left:28px}
+.tl::before{
+  content:'';position:absolute;left:10px;top:0;bottom:0;
+  width:2px;
+  background:linear-gradient(180deg,#c8aa6e 0%,#c8aa6e44 100%);
+  border-radius:1px;
+}
+
+.vb{position:relative;margin-bottom:12px}
+.vb::before{
+  content:'';position:absolute;left:-22px;top:14px;
+  width:10px;height:10px;border-radius:50%;
+  background:#0a1428;border:2px solid #c8aa6e;
+  box-shadow:0 0 6px #c8aa6e66;
+}
+.vb.major::before{background:#c8aa6e;box-shadow:0 0 10px #c8aa6eaa}
+
+.vc{
+  background:linear-gradient(135deg,#0c1a30 0%,#091428 100%);
+  border-radius:10px;padding:12px 14px;
+  border:1px solid #c8aa6e33;
+  transition:border-color .15s;
+}
+.vc:hover{border-color:#c8aa6e77}
+
+.vh{display:flex;align-items:center;gap:7px;margin-bottom:9px;flex-wrap:wrap}
+.vtag{
+  font-size:12px;font-weight:700;
+  color:#0a1428;background:#c8aa6e;
+  padding:2px 9px;border-radius:4px;letter-spacing:.3px;
+}
+.vb.major .vtag{background:#e8c97e;box-shadow:0 0 8px #c8aa6e88}
+.vdate{font-size:11px;color:#5b7fa6}
+.vmaj{
+  font-size:10px;color:#c8aa6e;
+  background:#c8aa6e1a;border:1px solid #c8aa6e55;
+  padding:2px 8px;border-radius:4px;margin-left:auto;letter-spacing:.3px;
+}
+
+.its{display:flex;flex-direction:column;gap:5px}
+.it{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;line-height:1.55}
+.id{width:5px;height:5px;border-radius:50%;margin-top:6px;flex-shrink:0;box-shadow:0 0 4px currentColor}
+.it-t{color:#9aaec4;flex:1}
+
+/* category dot colors — LOL-palette variants */
+.c-game{background:#4a9eff;color:#4a9eff}
+.c-social{background:#4ecb8d;color:#4ecb8d}
+.c-esport{background:#c8aa6e;color:#c8aa6e}
+.c-content{background:#7ea7d4;color:#7ea7d4}
+.c-ui{background:#a78bfa;color:#a78bfa}
+.c-ai{background:#f472b6;color:#f472b6}
+.c-fix{background:#4a5568;color:#4a5568}
+
+.empty{color:#5b7fa6;font-size:12px;padding:6px 0}
+
+/* scrollbar */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:#0a1428}
+::-webkit-scrollbar-thumb{background:#c8aa6e44;border-radius:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Header -->
+  <div class="hdr">
+    <div class="hicon">
+      <div class="hicon-zh">英雄联盟</div>
+      <div class="hicon-en">LEAGUE OF LEGENDS</div>
+      <div class="hicon-star"></div>
+    </div>
+    <div>
+      <div class="htitle">掌上英雄联盟 版本更新时间线</div>
+      <div class="hsub">v10.6.0（2023/12/28）→ v12.4.1（2026/02/26）· 严格按 App Store 原文整理 · 25 个版本</div>
+    </div>
+    <div class="hbadge">25 版本</div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat"><div class="sn">25</div><div class="sl">版本数</div></div>
+    <div class="stat"><div class="sn">3</div><div class="sl">大版本</div></div>
+    <div class="stat"><div class="sn">26mo</div><div class="sl">时间跨度</div></div>
+    <div class="stat"><div class="sn">5</div><div class="sl">AI 功能</div></div>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="leg"><div class="ld" style="background:#4a9eff"></div>游戏功能</div>
+    <div class="leg"><div class="ld" style="background:#4ecb8d"></div>社交/社区</div>
+    <div class="leg"><div class="ld" style="background:#c8aa6e"></div>赛事</div>
+    <div class="leg"><div class="ld" style="background:#7ea7d4"></div>内容/资讯</div>
+    <div class="leg"><div class="ld" style="background:#a78bfa"></div>UI/个人中心</div>
+    <div class="leg"><div class="ld" style="background:#f472b6"></div>AI 功能</div>
+    <div class="leg"><div class="ld" style="background:#4a5568"></div>修复/优化</div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters">
+    <div class="ftag on" onclick="setFilter('all',this)">全部</div>
+    <div class="ftag" onclick="setFilter('game',this)">⚔️ 游戏</div>
+    <div class="ftag" onclick="setFilter('social',this)">👥 社交</div>
+    <div class="ftag" onclick="setFilter('esport',this)">🏆 赛事</div>
+    <div class="ftag" onclick="setFilter('content',this)">📰 内容</div>
+    <div class="ftag" onclick="setFilter('ui',this)">✨ UI/个人</div>
+    <div class="ftag" onclick="setFilter('ai',this)">🤖 AI</div>
+    <div class="ftag" onclick="setFilter('fix',this)">🔧 修复</div>
+  </div>
+
+  <!-- Timeline -->
+  <div class="tl" id="tl"></div>
+
+</div>
+<script>
+var V=[
+  {v:"12.4.1",d:"2026/02/26",major:false,items:[
+    {t:"云顶之弈及金铲铲之战AI战绩标签上线",c:"ai"},
+    {t:"LOL对战助手更新，支持海克斯大乱斗实时符文推荐",c:"game"},
+    {t:"云顶之弈福星版本接入AI助手",c:"ai"},
+    {t:"金铲铲找搭子及好友标签上线",c:"social"},
+    {t:"英雄联盟手游新英雄专题站及榜单上线",c:"game"},
+    {t:"更新部分新春主题装扮",c:"ui"},
+    {t:"解决了一些已知bug",c:"fix"},
+  ]},
+  {v:"12.4.0",d:"2026/02/11",major:false,items:[
+    {t:"祝全体召唤师们马年大吉！",c:"content"},
+    {t:"LOL对战助手更新，支持海克斯大乱斗实时符文推荐",c:"game"},
+    {t:"云顶之弈福星版本接入AI助手",c:"ai"},
+    {t:"金铲铲找搭子及好友标签上线",c:"social"},
+    {t:"英雄联盟手游新英雄专题站及榜单上线",c:"game"},
+    {t:"更新部分新春主题装扮",c:"ui"},
+    {t:"解决了一些已知bug",c:"fix"},
+  ]},
+  {v:"12.3.0",d:"2026/01/08",major:false,items:[
+    {t:"LOL/LOLM找搭子功能上线，来掌盟pick你的双排搭档",c:"social"},
+    {t:"LOL及云顶商城每日签到功能上线",c:"ui"},
+    {t:"云顶之弈战绩总览优化",c:"game"},
+    {t:"对战助手支持海克斯乱斗模式",c:"game"},
+  ]},
+  {v:"12.2.0",d:"2025/11/20",major:false,items:[
+    {t:"主页支持设置LOL臻彩皮肤背景",c:"ui"},
+    {t:"LOLM资产支持收藏分查看",c:"game"},
+    {t:"云顶三星收藏联动英雄时刻，支持视频记录",c:"game"},
+    {t:"主页每日签到入口及游戏昵称展示效果优化",c:"ui"},
+    {t:"解决了一些已知bug",c:"fix"},
+  ]},
+  {v:"12.1.1",d:"2025/10/16",major:false,items:[
+    {t:"2025全球总决赛开赛，一起为LPL加油助威！",c:"esport"},
+    {t:"AI观赛助手上线，为你补齐赛事小知识",c:"ai"},
+    {t:"直播间支持回看及字幕，随时随地畅享精彩",c:"esport"},
+    {t:"英雄时刻支持战绩及首页多场景分发",c:"game"},
+    {t:"解决了一些已知bug",c:"fix"},
+  ]},
+  {v:"12.1.0",d:"2025/10/09",major:false,items:[
+    {t:"2025英雄联盟全球总决赛即将开赛，一起为LPL加油助威！",c:"esport"},
+    {t:"AI观赛助手上线，为你补齐赛事小知识",c:"ai"},
+    {t:"直播间支持回看及字幕，随时随地畅享精彩",c:"esport"},
+    {t:"英雄时刻支持战绩及首页多场景分发",c:"game"},
+    {t:"解决了一些已知bug",c:"fix"},
+  ]},
+  {v:"12.0.2",d:"2025/09/11",major:false,items:[
+    {t:"全新UI，独立分区，看你想看",c:"ui"},
+    {t:"新增添加英雄联盟游戏好友能力",c:"social"},
+    {t:"优化云顶胜率阵容数据展示",c:"game"},
+    {t:"新增金铲铲每日特权福利",c:"game"},
+    {t:"更新英雄联盟手游峡谷集结令福利",c:"game"},
+    {t:"优化个人主页及装扮视觉",c:"ui"},
+    {t:"修复了偶现直播间息屏问题",c:"fix"},
+  ]},
+  {v:"12.0.1",d:"2025/09/02",major:false,items:[
+    {t:"全新UI，独立分区，看你想看",c:"ui"},
+    {t:"新增添加英雄联盟游戏好友能力",c:"social"},
+    {t:"优化云顶胜率阵容数据展示",c:"game"},
+    {t:"新增金铲铲每日特权福利",c:"game"},
+    {t:"更新英雄联盟手游峡谷集结令福利",c:"game"},
+    {t:"优化个人主页及装扮视觉",c:"ui"},
+    {t:"解决了一些已知bug",c:"fix"},
+  ]},
+  {v:"12.0.0",d:"2025/08/27",major:true,items:[
+    {t:"掌盟12.0版本全新升级！全新UI，独立分区，看你想看",c:"ui"},
+    {t:"新增添加英雄联盟游戏好友能力",c:"social"},
+    {t:"优化云顶胜率阵容数据展示",c:"game"},
+    {t:"新增金铲铲每日特权福利",c:"game"},
+    {t:"更新英雄联盟手游峡谷集结令福利",c:"game"},
+    {t:"优化个人主页及装扮视觉",c:"ui"},
+  ]},
+  {v:"11.3.0",d:"2025/08/07",major:false,items:[
+    {t:"云顶之弈新赛季，天下无双格斗大赛等你来战",c:"game"},
+    {t:"英雄时刻支持云顶之弈模式录制与分享",c:"game"},
+    {t:"LOL对战助手增加BP阶段指导",c:"game"},
+  ]},
+  {v:"11.2.0",d:"2025/06/06",major:false,items:[
+    {t:"掌盟搜索新增AI接入，让搜索更懂你",c:"ai"},
+    {t:"云顶之弈AI对战助手更新上线，AI在手下棋不抖",c:"ai"},
+    {t:"英雄联盟录屏功能回归，来掌盟分享你的英雄时刻",c:"game"},
+    {t:"金铲铲专区新增趣味阵容模块，娱乐上分两不误",c:"game"},
+    {t:"英雄联盟手游娱乐赛季信息更新",c:"game"},
+    {t:"解决了部分已知bug",c:"fix"},
+  ]},
+  {v:"11.1.1",d:"2025/04/23",major:false,items:[
+    {t:"超话支持添加主持人，更多互动玩法敬请期待",c:"social"},
+    {t:"新增LOL战绩页表情赠送能力，增加局后互动",c:"game"},
+    {t:"解决了部分已知bug",c:"fix"},
+  ]},
+  {v:"11.1.0",d:"2025/03/26",major:false,items:[
+    {t:"新增LOL战绩页表情赠送能力，增加局后互动",c:"game"},
+    {t:"盟友圈同步游戏关注功能，未关注游戏内容不再展示",c:"social"},
+    {t:"新增新版社区等级标志介绍",c:"ui"},
+    {t:"视频详情页评论组件优化",c:"content"},
+    {t:"修复了一些已知bug",c:"fix"},
+  ]},
+  {v:"11.0.0",d:"2025/01/20",major:true,items:[
+    {t:"掌盟祝全体召唤师蛇年大吉！",c:"content"},
+    {t:"社区等级及社区任务全新升级",c:"social"},
+    {t:"每日签到系统上线，签到头像框等你解锁",c:"ui"},
+    {t:"个人主页新增动态页签，整合你的发表内容",c:"ui"},
+    {t:"商城增加LOL通行证进度显示",c:"ui"},
+    {t:"修复了一些已知问题",c:"fix"},
+  ]},
+  {v:"10.13.0",d:"2024/12/17",major:false,items:[
+    {t:"对战助手升级，对位信息英雄资料一站获取",c:"game"},
+    {t:"盟友圈新增同城卡，快来查看附近有趣内容",c:"social"},
+    {t:"LOL资产展馆升级",c:"game"},
+  ]},
+  {v:"10.12.2",d:"2024/11/11",major:false,items:[
+    {t:"《双城之战》故事终章联动活动上线",c:"content"},
+  ]},
+  {v:"10.12.1",d:"2024/11/05",major:false,items:[
+    {t:"《双城之战》故事终章联动活动上线",c:"content"},
+  ]},
+  {v:"10.12.0",d:"2024/09/24",major:false,items:[
+    {t:"2024全球总决赛：赛程卡常驻掌盟首页",c:"esport"},
+    {t:"赛事热议上线，聊比赛赢奖励",c:"esport"},
+  ]},
+  {v:"10.11.0",d:"2024/08/31",major:false,items:[
+    {t:"新增云顶之弈模式资产查询功能",c:"game"},
+    {t:"新增组队贴能力，开黑约战即刻招募",c:"social"},
+    {t:"帖子支持文字生成封面，无图也能畅快发帖",c:"social"},
+    {t:"LOLM英雄页全面升级，对位强度一站式查询",c:"game"},
+    {t:"新增互动抽奖能力",c:"social"},
+  ]},
+  {v:"10.10.0",d:"2024/07/12",major:false,items:[
+    {t:"盟友圈全新升级，更多好贴等你发现",c:"social"},
+    {t:"战绩服务迭代，LOL能力统计焕新上线",c:"game"},
+    {t:"金铲铲局后复盘焕新上线",c:"game"},
+    {t:"LOL赛事直播间选手评分系统上线，边看边评实时互动",c:"esport"},
+  ]},
+  {v:"10.9.0",d:"2024/04/28",major:false,items:[
+    {t:"掌盟首页更新，你的首页由你定义",c:"ui"},
+    {t:"LOL赛事评分系统上线，选手赛场表现等你评判",c:"esport"},
+    {t:"更新赛事助威玩法，给LPL队伍打call赢萌币",c:"esport"},
+    {t:"修复了一些深色模式下的UI异常问题",c:"fix"},
+  ]},
+  {v:"10.8.1",d:"2024/04/17",major:false,items:[
+    {t:"云顶、金铲铲新赛季来袭，参与阵容评分，发现高分冷门阵容",c:"game"},
+    {t:"自定义背景图回归，来DIY你的专属主页",c:"ui"},
+    {t:"修复了其他已知bug",c:"fix"},
+  ]},
+  {v:"10.8.0",d:"2024/04/03",major:false,items:[
+    {t:"盟龙贺新春，掌盟祝召唤师们龙年大吉！",c:"content"},
+    {t:"装扮商城全新上线，快来pick你的新春装扮",c:"ui"},
+    {t:"新增资讯列表单双排样式切换功能",c:"content"},
+    {t:"修复部分现网bug",c:"fix"},
+  ]},
+  {v:"10.7.0",d:"2024/01/31",major:false,items:[
+    {t:"新增资讯及帖子分享至社区私信功能",c:"social"},
+    {t:"优化个人主页体验",c:"ui"},
+    {t:"修复部分现网bug",c:"fix"},
+  ]},
+  {v:"10.6.0",d:"2023/12/28",major:false,items:[
+    {t:"新增资讯及帖子分享至社区私信功能",c:"social"},
+    {t:"优化个人主页体验",c:"ui"},
+    {t:"修复部分现网bug",c:"fix"},
+  ]},
+];
+
+var CC={game:"#4a9eff",social:"#4ecb8d",esport:"#c8aa6e",content:"#7ea7d4",ui:"#a78bfa",ai:"#f472b6",fix:"#4a5568"};
+
+function render(f){
+  var html=V.map(function(v){
+    var its=f==="all"?v.items:v.items.filter(function(i){return i.c===f});
+    if(!its.length) return "";
+    var itsHtml=its.map(function(i){
+      var col=CC[i.c]||"#4a5568";
+      return '<div class="it">'+
+        '<div class="id" style="background:'+col+';box-shadow:0 0 4px '+col+'88"></div>'+
+        '<div class="it-t">'+i.t+'</div>'+
+      '</div>';
+    }).join("");
+    return '<div class="vb'+(v.major?" major":"")+'">'+
+      '<div class="vc">'+
+        '<div class="vh">'+
+          '<span class="vtag">v'+v.v+'</span>'+
+          '<span class="vdate">'+v.d+'</span>'+
+          (v.major?'<span class="vmaj">★ 大版本</span>':'')+
+        '</div>'+
+        '<div class="its">'+itsHtml+'</div>'+
+      '</div>'+
+    '</div>';
+  }).join("");
+  document.getElementById("tl").innerHTML=html||'<div class="empty">该分类暂无记录</div>';
+}
+
+function setFilter(f,el){
+  document.querySelectorAll(".ftag").forEach(function(t){t.classList.remove("on")});
+  el.classList.add("on");
+  render(f);
+}
+
+render("all");
+</script>
+</body>
+</html>

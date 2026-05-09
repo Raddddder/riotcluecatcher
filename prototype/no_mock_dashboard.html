@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Riot 国服热点洞察 - No Mock Prototype</title>
+  <style>
+    :root{
+      --bg:#101418;
+      --panel:#171d22;
+      --panel2:#1d242a;
+      --line:#303a42;
+      --text:#eef2f3;
+      --muted:#9aa8ad;
+      --gold:#d6b25e;
+      --teal:#4fb3a2;
+      --red:#e07167;
+      --blue:#6aa3d8;
+      --green:#72b986;
+      --violet:#9b86d8;
+      --shadow:0 14px 38px rgba(0,0,0,.26);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+      color:var(--text);
+      background:
+        linear-gradient(180deg,rgba(79,179,162,.08),transparent 260px),
+        linear-gradient(135deg,#101418,#15181c 52%,#11171a);
+      min-height:100vh;
+    }
+    a{color:#9dccff;text-decoration:none}
+    a:hover{text-decoration:underline}
+    .shell{width:min(1440px,calc(100vw - 32px));margin:0 auto;padding:22px 0 36px}
+    .topbar{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:18px;
+      padding:18px 0 22px;
+      border-bottom:1px solid var(--line);
+    }
+    .brand{display:flex;gap:14px;align-items:flex-start}
+    .mark{
+      width:48px;height:48px;border-radius:10px;
+      display:grid;place-items:center;
+      background:linear-gradient(145deg,#27313a,#11161b);
+      border:1px solid #48545d;
+      color:var(--gold);
+      font-weight:800;
+      letter-spacing:.08em;
+      flex:0 0 auto;
+    }
+    h1{margin:0;font-size:24px;line-height:1.2;letter-spacing:0}
+    .subtitle{margin:7px 0 0;color:var(--muted);max-width:880px}
+    .status-pill{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:8px 11px;border-radius:999px;
+      border:1px solid rgba(114,185,134,.35);
+      color:#c9f1d4;background:rgba(114,185,134,.1);
+      white-space:nowrap;font-size:12px;font-weight:700;
+    }
+    .status-pill:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green)}
+    .grid{display:grid;gap:14px}
+    .kpis{grid-template-columns:repeat(6,minmax(0,1fr));margin:18px 0}
+    .kpi{
+      min-height:92px;
+      padding:15px;
+      background:linear-gradient(180deg,var(--panel2),var(--panel));
+      border:1px solid var(--line);
+      border-radius:8px;
+      box-shadow:var(--shadow);
+    }
+    .kpi b{display:block;font-size:26px;line-height:1.1}
+    .kpi span{display:block;margin-top:8px;color:var(--muted);font-size:12px}
+    .layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px}
+    .side,.main{display:grid;gap:16px;align-content:start}
+    .panel{
+      background:linear-gradient(180deg,rgba(29,36,42,.98),rgba(23,29,34,.98));
+      border:1px solid var(--line);
+      border-radius:8px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .panel-h{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      padding:14px 16px;
+      border-bottom:1px solid var(--line);
+      background:rgba(255,255,255,.018);
+    }
+    .panel-h h2,.panel-h h3{margin:0;font-size:15px;letter-spacing:0}
+    .panel-h .hint{color:var(--muted);font-size:12px;text-align:right}
+    .panel-b{padding:14px 16px}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    button{
+      border:1px solid var(--line);
+      background:#20282f;
+      color:var(--text);
+      border-radius:8px;
+      padding:8px 11px;
+      font:inherit;
+      cursor:pointer;
+    }
+    button.active{background:var(--gold);border-color:var(--gold);color:#16130b;font-weight:800}
+    .list{display:grid;gap:10px}
+    .item{
+      padding:13px;
+      border:1px solid var(--line);
+      border-radius:8px;
+      background:rgba(255,255,255,.025);
+    }
+    .item-title{font-weight:760;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+    .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;color:var(--muted);font-size:12px}
+    .chip{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:4px 8px;border-radius:999px;
+      background:#232b31;border:1px solid #354049;
+      color:#c8d2d6;font-size:12px;
+    }
+    .chip.gold{color:#ffe3a5;border-color:rgba(214,178,94,.35);background:rgba(214,178,94,.1)}
+    .chip.teal{color:#bff4eb;border-color:rgba(79,179,162,.35);background:rgba(79,179,162,.1)}
+    .chip.red{color:#ffc3bd;border-color:rgba(224,113,103,.35);background:rgba(224,113,103,.1)}
+    .chip.blue{color:#cbe5ff;border-color:rgba(106,163,216,.35);background:rgba(106,163,216,.1)}
+    .table-wrap{overflow:auto}
+    table{width:100%;border-collapse:collapse;min-width:860px}
+    th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+    th{color:#d9c17c;font-size:12px;background:#1b2228;position:sticky;top:0}
+    td{color:#dbe3e5}
+    .empty{
+      padding:16px;
+      border:1px dashed #49535c;
+      border-radius:8px;
+      color:#d4dde0;
+      background:rgba(255,255,255,.025);
+    }
+    .warning{border-color:rgba(224,113,103,.45);background:rgba(224,113,103,.08)}
+    .ok{border-color:rgba(114,185,134,.45);background:rgba(114,185,134,.08)}
+    .timeline{display:grid;gap:8px}
+    .source-row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:10px 0}
+    .source-row:last-child{border-bottom:0}
+    .source-row b{font-size:13px}
+    .source-row span{color:var(--muted);font-size:12px}
+    .footer{margin-top:16px;color:var(--muted);font-size:12px}
+    @media (max-width:1180px){
+      .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .layout{grid-template-columns:1fr}
+    }
+    @media (max-width:720px){
+      .shell{width:min(100vw - 18px,1440px)}
+      .topbar{flex-direction:column}
+      .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+      h1{font-size:20px}
+      .panel-h{align-items:flex-start;flex-direction:column}
+    }
+  </style>
+</head>
+<body>
+  <script src="../data/real/latest.js"></script>
+  <script src="../data/real/ai_analysis.js"></script>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark">AI</div>
+        <div>
+          <h1>Riot 国服热点洞察工作台</h1>
+          <p class="subtitle">No Mock Prototype：只展示真实公开端点、真实公开来源表和真实采集状态。未接入 API key 的模块保持空状态。</p>
+        </div>
+      </div>
+      <div class="status-pill">NO MOCK / NO SIMULATED API</div>
+    </header>
+
+    <section class="grid kpis" id="kpis"></section>
+
+    <section class="layout">
+      <aside class="side">
+        <div class="panel">
+          <div class="panel-h">
+            <h3>采集状态</h3>
+            <span class="hint" id="generatedAt"></span>
+          </div>
+          <div class="panel-b" id="statusPanel"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h">
+            <h3>官方评论区</h3>
+            <span class="hint">真实权限状态</span>
+          </div>
+          <div class="panel-b" id="commentStatus"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h">
+            <h3>AI 执行状态</h3>
+            <span class="hint">真实 API</span>
+          </div>
+          <div class="panel-b" id="aiRuntimeStatus"></div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="panel">
+          <div class="panel-h">
+            <h2>DeepSeek V4 Pro 真实 AI 分析</h2>
+            <span class="hint" id="aiHint">读取 ai_analysis.js</span>
+          </div>
+          <div class="panel-b" id="aiPanel"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h">
+            <h2>真实信号队列</h2>
+            <span class="hint">Reddit / YouTube RSS / 官网新闻</span>
+          </div>
+          <div class="panel-b">
+            <div class="tabs" id="signalTabs"></div>
+            <div class="list" id="signalList"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h">
+            <h2>掌盟 / 掌瓦公开产品能力矩阵</h2>
+            <span class="hint">来自公开 App Store 与版本记录</span>
+          </div>
+          <div class="table-wrap">
+            <table id="capabilityTable"></table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h">
+            <h2>官方账号与社区源</h2>
+            <span class="hint">公开种子库</span>
+          </div>
+          <div class="table-wrap">
+            <table id="sourceTable"></table>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <div class="footer">
+      数据文件：<code>data/real/latest.json</code>。重新采集请运行 <code>node scripts/collect_real_public_data.mjs</code>。
+    </div>
+  </div>
+
+  <script>
+    const data = window.__RIOT_REAL_DATA__;
+    const ai = window.__RIOT_AI_ANALYSIS__ || null;
+    if (!data) {
+      document.body.innerHTML = '<div class="shell"><div class="empty warning">没有找到真实数据文件：data/real/latest.js。请先运行 node scripts/collect_real_public_data.mjs。</div></div>';
+    }
+
+    const $ = (id) => document.getElementById(id);
+    const fmt = (n) => Number.isFinite(Number(n)) ? Number(n).toLocaleString('zh-CN') : '0';
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (s) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    const date = (v) => v ? new Date(v).toLocaleString('zh-CN', { hour12:false }) : '';
+
+    function renderKpis() {
+      const counts = data.status.counts;
+      const items = [
+        ['Reddit 真实帖子', counts.reddit_posts, '来自公开 subreddit hot.json'],
+        ['YouTube 真实视频', counts.youtube_videos, '来自官方频道 RSS'],
+        ['官方评论', counts.youtube_comments, '无 key 时保持 0'],
+        ['官网新闻', counts.official_news, 'Riot/游戏官方新闻页'],
+        ['产品能力', counts.product_capabilities, '公开资料调研'],
+        ['LoL 英雄实体', counts.lol_champions, 'Data Dragon 官方数据'],
+      ];
+      $('kpis').innerHTML = items.map(([label, value, note]) => `
+        <div class="kpi"><b>${fmt(value)}</b><span>${esc(label)}<br>${esc(note)}</span></div>
+      `).join('');
+      $('generatedAt').textContent = date(data.metadata.generated_at);
+    }
+
+    function renderStatus() {
+      const counts = data.status.counts;
+      const errors = data.status.errors;
+      $('statusPanel').innerHTML = `
+        <div class="timeline">
+          <div class="source-row"><b>真实数据策略</b><span>${data.metadata.no_mock_policy ? '已启用' : '未启用'}</span></div>
+          <div class="source-row"><b>官方账号种子</b><span>${fmt(counts.official_accounts)} 条</span></div>
+          <div class="source-row"><b>社区源种子</b><span>${fmt(counts.community_sources)} 条</span></div>
+          <div class="source-row"><b>Reddit 错误</b><span>${fmt(errors.reddit.length)} 条</span></div>
+          <div class="source-row"><b>YouTube RSS 错误</b><span>${fmt(errors.youtube.length)} 条</span></div>
+          <div class="source-row"><b>官网新闻错误</b><span>${fmt(errors.news.length)} 条</span></div>
+        </div>
+      `;
+      const c = data.status.youtube_comments;
+      $('commentStatus').innerHTML = data.collected.youtube_comments.length
+        ? `<div class="empty ok">已采集 ${fmt(data.collected.youtube_comments.length)} 条 YouTube 官方视频评论。</div>`
+        : `<div class="empty warning">${esc(c.message)}<br><br>需要真实评论区时，请设置 <code>YOUTUBE_API_KEY</code> 后重新运行采集脚本。</div>`;
+    }
+
+    function renderAi() {
+      const panel = $('aiPanel');
+      const hint = $('aiHint');
+      if (!ai) {
+        hint.textContent = '未生成';
+        $('aiRuntimeStatus').innerHTML = '<div class="empty warning">未找到 AI 分析文件；没有展示模拟结果。</div>';
+        panel.innerHTML = '<div class="empty warning">没有找到真实 AI 分析文件。请设置 DEEPSEEK_API_KEY 后运行 <code>node scripts\\analyze_real_data_deepseek.mjs</code>。</div>';
+        return;
+      }
+      hint.textContent = `${ai.metadata?.model || 'unknown'} / ${date(ai.metadata?.generated_at)}`;
+      if (!ai.status?.ok || !ai.analysis) {
+        $('aiRuntimeStatus').innerHTML = `<div class="empty warning">${esc(ai.status?.message || 'AI 分析失败')}<br><br>没有展示模拟结果。</div>`;
+        panel.innerHTML = `<div class="empty warning">${esc(ai.status?.message || 'AI 分析失败')}<br><br>没有展示模拟机会卡。</div>`;
+        return;
+      }
+      $('aiRuntimeStatus').innerHTML = `
+        <div class="timeline">
+          <div class="source-row"><b>模型</b><span>${esc(ai.metadata?.model || '')}</span></div>
+          <div class="source-row"><b>API 调用</b><span>${ai.metadata?.api_called ? '真实调用成功' : '未调用'}</span></div>
+          <div class="source-row"><b>生成时间</b><span>${date(ai.metadata?.generated_at)}</span></div>
+          <div class="source-row"><b>机会卡</b><span>${fmt((ai.analysis.opportunity_cards || []).length)} 张</span></div>
+          <div class="source-row"><b>No Mock</b><span>${ai.metadata?.no_mock_policy ? '启用' : '未启用'}</span></div>
+        </div>
+      `;
+      const summary = ai.analysis.summary || {};
+      const cards = ai.analysis.opportunity_cards || [];
+      const risks = ai.analysis.risk_notes || [];
+      panel.innerHTML = `
+        <div class="empty ok">
+          ${esc(ai.status.message)}<br>
+          输入仍来自 <code>data/real/latest.json</code>，机会卡由真实 DeepSeek API 返回。
+        </div>
+        <div style="height:12px"></div>
+        <div class="item">
+          <div class="item-title">${esc(summary.model_role || 'AI 产品洞察 Agent')}</div>
+          <p style="margin:9px 0 0;color:var(--muted)">${esc(summary.data_boundary || '')}</p>
+          <div class="meta">${(summary.top_findings || []).map(x => `<span class="chip teal">${esc(x)}</span>`).join('')}</div>
+        </div>
+        <div style="height:12px"></div>
+        <div class="list">
+          ${cards.map(card => `
+            <article class="item">
+              <div class="item-title">${esc(card.title)}</div>
+              <div class="meta">
+                <span class="chip gold">${esc(card.fit_product)}</span>
+                <span class="chip teal">${esc(card.related_game)}</span>
+                <span class="chip blue">${esc(card.signal_type)}</span>
+                <span class="chip ${card.confidence === 'high' ? 'teal' : card.confidence === 'medium' ? 'gold' : 'red'}">confidence ${esc(card.confidence)}</span>
+              </div>
+              <p style="margin:10px 0 0;color:#dbe3e5">${esc(card.user_need_hypothesis)}</p>
+              <p style="margin:8px 0 0;color:var(--muted)">承接形态：${esc(card.recommended_product_form)}</p>
+              <div class="meta">
+                ${(card.evidence || []).map(e => `<a class="chip" href="${esc(e.url)}" target="_blank" rel="noreferrer">${esc(e.source)} · ${esc(e.title).slice(0, 42)}</a>`).join('')}
+              </div>
+            </article>
+          `).join('')}
+        </div>
+        <div style="height:12px"></div>
+        <div class="panel" style="box-shadow:none">
+          <div class="panel-h"><h3>风险 notes</h3><span class="hint">${risks.length} 条</span></div>
+          <div class="panel-b list">
+            ${risks.map(r => `
+              <div class="item">
+                <div class="item-title">${esc(r.risk)}</div>
+                <p style="margin:8px 0 0;color:var(--muted)">${esc(r.recommendation)}</p>
+                <div class="meta">${(r.evidence || []).map(e => `<a class="chip red" href="${esc(e.url)}" target="_blank" rel="noreferrer">${esc(e.source)} · ${esc(e.title).slice(0, 42)}</a>`).join('')}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    const signalTabs = [
+      { id:'reddit', label:'Reddit 帖子', list: () => data.collected.reddit_posts },
+      { id:'youtube', label:'YouTube 视频', list: () => data.collected.youtube_videos },
+      { id:'news', label:'官网新闻', list: () => data.collected.official_news },
+      { id:'comments', label:'官方评论', list: () => data.collected.youtube_comments },
+    ];
+    let activeSignal = 'reddit';
+
+    function renderTabs() {
+      $('signalTabs').innerHTML = signalTabs.map(t => `
+        <button class="${activeSignal === t.id ? 'active' : ''}" data-tab="${t.id}">
+          ${esc(t.label)} (${fmt(t.list().length)})
+        </button>
+      `).join('');
+      $('signalTabs').querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeSignal = btn.dataset.tab;
+          renderTabs();
+          renderSignals();
+        });
+      });
+    }
+
+    function renderSignals() {
+      const tab = signalTabs.find(t => t.id === activeSignal);
+      const list = tab.list();
+      if (!list.length) {
+        $('signalList').innerHTML = `<div class="empty warning">没有真实 ${esc(tab.label)} 数据。页面不会用模拟数据补齐。</div>`;
+        return;
+      }
+      if (activeSignal === 'reddit') {
+        $('signalList').innerHTML = list.slice(0, 24).map(p => `
+          <article class="item">
+            <div class="item-title"><a href="${esc(p.permalink)}" target="_blank" rel="noreferrer">${esc(p.title)}</a></div>
+            <div class="meta">
+              <span class="chip gold">${esc(p.game)}</span>
+              <span class="chip teal">${esc(p.subreddit)}</span>
+              <span class="chip blue">score ${fmt(p.score)}</span>
+              <span class="chip">comments ${fmt(p.num_comments)}</span>
+              <span class="chip">rank ${fmt(p.observed_rank)}</span>
+              ${p.flair ? `<span class="chip">${esc(p.flair)}</span>` : ''}
+            </div>
+          </article>
+        `).join('');
+      } else if (activeSignal === 'youtube') {
+        $('signalList').innerHTML = list.slice(0, 24).map(v => `
+          <article class="item">
+            <div class="item-title"><a href="${esc(v.url)}" target="_blank" rel="noreferrer">${esc(v.title)}</a></div>
+            <div class="meta">
+              <span class="chip gold">${esc(v.game)}</span>
+              <span class="chip teal">${esc(v.account_name)}</span>
+              <span class="chip blue">views ${fmt(v.views)}</span>
+              <span class="chip">ratings ${fmt(v.rating_count)}</span>
+              <span class="chip">${esc(date(v.published))}</span>
+            </div>
+          </article>
+        `).join('');
+      } else if (activeSignal === 'news') {
+        $('signalList').innerHTML = list.slice(0, 24).map(n => `
+          <article class="item">
+            <div class="item-title"><a href="${esc(n.url)}" target="_blank" rel="noreferrer">${esc(n.title)}</a></div>
+            <div class="meta">
+              <span class="chip gold">${esc(n.game)}</span>
+              <span class="chip teal">${esc(n.source)}</span>
+            </div>
+          </article>
+        `).join('');
+      } else {
+        $('signalList').innerHTML = list.map(c => `
+          <article class="item">
+            <div class="item-title">${esc(c.text)}</div>
+            <div class="meta">
+              <span class="chip gold">${esc(c.game)}</span>
+              <span class="chip teal">${esc(c.account_name)}</span>
+              <span class="chip blue">likes ${fmt(c.like_count)}</span>
+              <span class="chip">replies ${fmt(c.total_reply_count)}</span>
+            </div>
+          </article>
+        `).join('');
+      }
+    }
+
+    function renderCapabilities() {
+      const rows = data.sources.product_capabilities;
+      $('capabilityTable').innerHTML = `
+        <thead><tr><th>产品</th><th>模块</th><th>能力</th><th>来源</th><th>置信</th><th>备注</th></tr></thead>
+        <tbody>
+          ${rows.map(r => `
+            <tr>
+              <td>${esc(r.product)}</td>
+              <td>${esc(r.module)}</td>
+              <td>${esc(r.capability)}</td>
+              <td><a href="${esc(r.evidence_url)}" target="_blank" rel="noreferrer">${esc(r.evidence_type)}</a></td>
+              <td><span class="chip ${r.confidence === 'high' ? 'teal' : 'gold'}">${esc(r.confidence)}</span></td>
+              <td>${esc(r.notes)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      `;
+    }
+
+    function renderSources() {
+      const accounts = data.sources.official_accounts.slice(0, 42);
+      $('sourceTable').innerHTML = `
+        <thead><tr><th>范围</th><th>游戏</th><th>平台</th><th>账号/来源</th><th>评论区接入</th><th>URL</th></tr></thead>
+        <tbody>
+          ${accounts.map(r => `
+            <tr>
+              <td>${esc(r.scope)}</td>
+              <td>${esc(r.game)}</td>
+              <td>${esc(r.platform)}</td>
+              <td>${esc(r.account_name)} ${r.handle_or_channel_id ? `<span class="chip">${esc(r.handle_or_channel_id)}</span>` : ''}</td>
+              <td>${esc(r.comment_access)}</td>
+              <td><a href="${esc(r.url)}" target="_blank" rel="noreferrer">打开</a></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      `;
+    }
+
+    renderKpis();
+    renderStatus();
+    renderAi();
+    renderTabs();
+    renderSignals();
+    renderCapabilities();
+    renderSources();
+  </script>
+</body>
+</html>

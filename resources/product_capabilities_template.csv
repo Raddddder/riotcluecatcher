@@ -1,0 +1,5 @@
+product,module,capability,current_status,configurable_fields,owner,notes
+掌盟,首页,信息流卡片,available,"标题;封面;跳转;标签;曝光位置",,可承接热点内容
+掌盟,社区,投票组件,available,"问题;选项;投票周期;结果展示",,适合观点分歧类话题
+掌瓦,社区,话题页,available,"话题标题;关联内容;排序规则",,适合地图/特工争议
+

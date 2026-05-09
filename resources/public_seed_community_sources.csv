@@ -1,0 +1,21 @@
+scope,game,platform,source_type,name,url,priority,collection_method,coverage_focus,source_url,confidence,notes
+deep,英雄联盟,Official Website,news,League of Legends News,https://www.leagueoflegends.com/en-us/news/,P0,news_scrape_or_api_if_available,官方公告/版本/社区内容,https://www.leagueoflegends.com/en-us/,high,可作为版本和公告基准源
+deep,英雄联盟,Reddit,community,r/leagueoflegends,https://www.reddit.com/r/leagueoflegends/,P0,reddit_api_or_json,综合讨论/赛事/版本/官方帖,https://www.leagueoflegends.com/en-us/news/community/join-the-community/,high,League 官方社区页列为 community channel
+deep,英雄联盟,Reddit,community,r/summonerschool,https://www.reddit.com/r/summonerschool/,P1,reddit_api_or_json,新手体验/教学/用户需求,https://tmarket.io/analytics/373006,medium,非官方但需求洞察价值高
+deep,英雄联盟,Reddit,community,r/LeaguePBE,https://www.reddit.com/r/LeaguePBE/,P1,reddit_api_or_json,PBE 反馈/版本问题,,medium,需二次核验规则和可用性
+deep,无畏契约,Official Website,news,VALORANT News,https://playvalorant.com/en-us/news/,P0,news_scrape_or_api_if_available,官方公告/版本/活动,https://playvalorant.com/en-us/,high,可作为公告基准源
+deep,无畏契约,Reddit,community,r/VALORANT,https://www.reddit.com/r/VALORANT/,P0,reddit_api_or_json,综合讨论/玩法/BUG/反馈,https://thehiveindex.com/communities/r-valorant/,medium,第三方索引描述其为 Riot 5v5 shooter 社区
+deep,无畏契约电竞,Reddit,community,r/ValorantCompetitive,https://www.reddit.com/r/ValorantCompetitive/,P1,reddit_api_or_json,赛事/战队/KOL/职业生态,https://gummysearch.com/r/ValorantCompetitive/,medium,适合掌瓦赛事产品机会
+deep,云顶之弈,Official Website,news,TFT News,https://teamfighttactics.leagueoflegends.com/en-us/news/,P0,news_scrape_or_api_if_available,官方公告/版本/赛季/赛事,https://teamfighttactics.leagueoflegends.com/en-us/,high,可作为赛季和版本基准源
+deep,云顶之弈,Reddit,community,r/TeamfightTactics,https://www.reddit.com/r/TeamfightTactics/,P0,reddit_api_or_json,休闲玩家/截图/吐槽/新手体验,https://gummysearch.com/r/CompetitiveTFT/,medium,与 CompetitiveTFT 互补
+deep,云顶之弈,Reddit,community,r/CompetitiveTFT,https://www.reddit.com/r/CompetitiveTFT/,P0,reddit_api_or_json,阵容/版本理解/高端局/赛事,https://gummysearch.com/r/CompetitiveTFT/,medium,第三方索引显示其为 competitive TFT hub
+deep,英雄联盟手游,Official Website,news,Wild Rift News,https://wildrift.leagueoflegends.com/en-us/news/,P0,news_scrape_or_api_if_available,官方公告/版本/活动,https://wildrift.leagueoflegends.com/en-us/,high,手游公告基准源
+deep,英雄联盟手游,Reddit,community,r/wildrift,https://www.reddit.com/r/wildrift/,P0,reddit_api_or_json,手游体验/版本/匹配/付费反馈,https://www.reddit.com/r/wildrift/,medium,非官方社区但相关性高
+light,Legends of Runeterra,Official Website,news,LoR News,https://playruneterra.com/en-us/news/,P2,news_scrape_or_api_if_available,关键公告/版本/玩家反馈,https://playruneterra.com/en-us/,medium,轻量监测
+light,Legends of Runeterra,Reddit,community,r/LegendsOfRuneterra,https://www.reddit.com/r/LegendsOfRuneterra/,P2,reddit_api_or_json,轻量收集关键事件,https://devtrackers.gg/legends-of-runeterra/reddit,medium,轻量监测
+light,2XKO,Official Website,news,2XKO News,https://2xko.riotgames.com/en-us/news/,P2,news_scrape_or_api_if_available,关键公告/测试/上线/格斗社区反馈,https://2xko.riotgames.com/en-us/,high,官网显示 Featured News
+light,2XKO,Reddit,community,r/2XKO,https://www.reddit.com/r/2XKO/,P2,reddit_api_or_json,轻量收集关键事件,,low,需二次确认活跃度和社区质量
+light,Riftbound,Official Website,news,Riftbound News,https://riftbound.leagueoflegends.com/en-us/news/,P2,news_scrape_or_api_if_available,关键公告/产品/赛事/TCG 反馈,https://riftbound.leagueoflegends.com/en-us/,high,官网显示 Featured News
+light,Riftbound,Reddit,community,r/riftboundtcg,https://www.reddit.com/r/riftboundtcg/,P2,reddit_api_or_json,TCG 玩家反馈/规则/新手体验,https://www.reddit.com/r/riftboundtcg/comments/1snkmca/why_is_there_so_little_online_riftbound_content/,medium,搜索结果显示活跃讨论
+deep,跨游戏,Riot Website,news,Riot Games News,https://www.riotgames.com/en/news,P0,news_scrape_or_api_if_available,Riot 生态/品牌/合作/新项目,https://www.riotgames.com/en,high,Riot 官网主站新闻和游戏列表
+deep,跨游戏,Riot Developer Portal,api,Riot Developer Portal,https://developer.riotgames.com/,P1,official_api,游戏静态/比赛/内容 API 与合规政策,https://developer.riotgames.com/docs/portal,high,需要开发者 key；部分 key 24 小时失效
