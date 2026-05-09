@@ -18,9 +18,9 @@ import {
 } from 'tdesign-icons-react';
 import 'tdesign-react/es/style/index.css';
 import './styles.css';
-import heroImage from './assets/hero-intelligence-map.png';
-import textureImage from './assets/data-flow-texture.png';
-import nomiImage from './assets/nomi.png';
+import heroImage from './assets/hero-hextech-precision.png';
+import textureImage from './assets/hextech-linework-texture.png';
+import nomiImage from './assets/nomi-hextech.png';
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://127.0.0.1:8787';
 
