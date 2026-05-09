@@ -34,6 +34,18 @@ function formatTime(value) {
   return new Date(value).toLocaleString('zh-CN', { hour12: false });
 }
 
+function publicMessage(value, fallback = '服务暂不可用，请稍后重试。') {
+  if (!value) return fallback;
+  return String(value)
+    .replace(/deepseek[-_\w]*/gi, 'AI 引擎')
+    .replace(/DEEPSEEK_API_KEY/gi, 'AI 配置')
+    .replace(/YOUTUBE_API_KEY/gi, '评论区配置')
+    .replace(/no[-_\s]?mock/gi, '数据策略')
+    .replace(/mock/gi, '占位内容')
+    .replace(/API key/gi, '接入配置')
+    .replace(/key/gi, '配置');
+}
+
 function compactDate(value) {
   if (!value) return '暂无';
   return new Date(value).toLocaleString('zh-CN', {
@@ -90,7 +102,7 @@ function App() {
       setPayload(JSON.parse(event.data));
       setError('');
     };
-    events.onerror = () => setError('SSE 连接异常，仍可手动刷新。');
+    events.onerror = () => setError('实时连接暂时不稳定，可以手动刷新。');
     return () => events.close();
   }, []);
 
@@ -101,7 +113,7 @@ function App() {
       const result = await api(kind === 'collect' ? '/api/collect' : '/api/analyze', { method: 'POST' });
       setPayload(result);
     } catch (err) {
-      setError(err.message);
+      setError(publicMessage(err.message));
     } finally {
       setBusy('');
     }
@@ -143,13 +155,13 @@ function App() {
         <div className="brand">
           <div className="mark"><LayersIcon size="24px" /></div>
           <div>
-            <div className="eyebrow">GLOBAL SIGNAL INTELLIGENCE · NO MOCK</div>
+            <div className="eyebrow">GLOBAL SIGNAL INTELLIGENCE</div>
             <h1>今日 Riot 热点情报</h1>
           </div>
         </div>
         <div className="actions">
           <Button className="actionButton collectButton" onClick={() => runAction('collect')} disabled={!!busy || runtime?.collecting} variant="outline">
-            <RefreshIcon size="16px" /> {busy === 'collect' || runtime?.collecting ? '采集中' : '真实采集'}
+            <RefreshIcon size="16px" /> {busy === 'collect' || runtime?.collecting ? '更新中' : '更新情报'}
           </Button>
           <Button className="actionButton aiButton" onClick={() => runAction('analyze')} disabled={!!busy || runtime?.analyzing} theme="primary">
             <StarIcon size="16px" /> {busy === 'analyze' || runtime?.analyzing ? '分析中' : 'AI 分析'}
@@ -165,7 +177,7 @@ function App() {
           <div>
             <Badge tone="blue">AI Native</Badge>
             <Badge tone="gold">Global Signals</Badge>
-            <Badge tone={runtime?.noMockPolicy ? 'good' : 'danger'}>No Mock</Badge>
+            <Badge tone="good">Live Intel</Badge>
           </div>
           <span>{formatTime(state?.metadata?.updatedAt)}</span>
         </div>
@@ -176,7 +188,7 @@ function App() {
       </section>
 
       <section className="kpis">
-        <Kpi icon={ActivityIcon} label="今日真实信号" value={today.total} />
+        <Kpi icon={ActivityIcon} label="今日信号" value={today.total} />
         <Kpi icon={ChatMessageIcon} label="近用户信号" value={today.userSignals} />
         <Kpi icon={RssIcon} label="Reddit 帖子" value={today.redditPosts} />
         <Kpi icon={PlayCircleIcon} label="视频/官方内容" value={today.mediaSignals} />
@@ -186,7 +198,7 @@ function App() {
 
       <section className="contentGrid">
         <Card className="sectionCard hotCard" bordered>
-          <SectionTitle title="今天最值得看的内容" hint={`${today.day} · 按真实热度排序`} />
+          <SectionTitle title="今天最值得看的内容" hint={`${today.day} · 按综合热度排序`} />
           <HotList signals={today.topSignals} />
         </Card>
         <Card className="sectionCard heatCard texturedCard" bordered style={{ '--texture-image': `url(${textureImage})` }}>
@@ -366,8 +378,8 @@ function TopSignalCard({ signal, day }) {
     return (
       <Card className="leadCard" bordered>
         <div className="leadLabel">今日头条</div>
-        <h2>还没有抓到今日真实热点</h2>
-        <p>不会使用模拟内容补齐。可以手动触发真实采集。</p>
+        <h2>今日热点还在汇聚</h2>
+        <p>可以手动更新情报，稍后再查看新的高价值内容。</p>
       </Card>
     );
   }
@@ -375,7 +387,7 @@ function TopSignalCard({ signal, day }) {
     <Card className="leadCard" bordered>
       <div className="leadLabel">今日最高热度 · {day}</div>
       <a href={signal.url} target="_blank" rel="noreferrer"><h2>{signal.title}</h2></a>
-      <p>{signal.raw?.contentSnippet || signal.raw?.text || '该信号来自真实采集，原始内容以外链为准。'}</p>
+      <p>{signal.raw?.contentSnippet || signal.raw?.text || '来源内容以外链为准。'}</p>
       <div className="signalScorePlate">
         <span>Heat Index</span>
         <b>{fmt(Math.round(heatScore(signal)))}</b>
@@ -398,7 +410,7 @@ function AiBriefCard({ ai, topFinding }) {
     <Card className="briefCard" bordered>
       <NomiAvatar className="briefNomi" />
       <div className="briefStatus">
-        <Badge tone={ai?.status?.ok ? 'good' : 'warn'}>{ai?.metadata?.model || 'DeepSeek'}</Badge>
+        <Badge tone={ai?.status?.ok ? 'good' : 'warn'}>{ai?.status?.ok ? 'AI 洞察已更新' : 'AI 洞察待更新'}</Badge>
         <span>{formatTime(ai?.metadata?.generatedAt)}</span>
       </div>
       <h2>AI 今日判断</h2>
@@ -412,14 +424,14 @@ function AiBriefCard({ ai, topFinding }) {
           </div>
         </>
       ) : (
-        <Empty>{ai?.status?.message || '尚未有真实 AI 分析结果。'}</Empty>
+        <Empty>{publicMessage(ai?.status?.message, '尚未有 AI 洞察结果。')}</Empty>
       )}
     </Card>
   );
 }
 
 function HotList({ signals }) {
-  if (!signals?.length) return <Empty>没有今日真实热点。不会用模拟数据补齐。</Empty>;
+  if (!signals?.length) return <Empty>今日热点还在汇聚。</Empty>;
   return (
     <div className="hotList">
       {signals.map((signal, index) => (
@@ -484,9 +496,9 @@ function AdminPanel({ state, runtime, sourceStatus, counts }) {
       <div className="adminGrid">
         <Card className="adminCard" bordered>
           <h2>运行状态</h2>
-          <StatusRow label="No mock" value={runtime?.noMockPolicy ? '启用' : '未启用'} tone={runtime?.noMockPolicy ? 'good' : 'danger'} />
-          <StatusRow label="DeepSeek" value={runtime?.deepseekConfigured ? '已配置' : '未配置'} tone={runtime?.deepseekConfigured ? 'good' : 'warn'} />
-          <StatusRow label="YouTube API" value={runtime?.youtubeKeyConfigured ? '已配置' : '未配置'} tone={runtime?.youtubeKeyConfigured ? 'good' : 'warn'} />
+          <StatusRow label="数据策略" value={runtime?.noMockPolicy ? '已启用' : '待确认'} tone={runtime?.noMockPolicy ? 'good' : 'warn'} />
+          <StatusRow label="AI 引擎" value={runtime?.deepseekConfigured ? '在线' : '待接入'} tone={runtime?.deepseekConfigured ? 'good' : 'warn'} />
+          <StatusRow label="评论区接入" value={runtime?.youtubeKeyConfigured ? '在线' : '待接入'} tone={runtime?.youtubeKeyConfigured ? 'good' : 'warn'} />
           <StatusRow label="更新时间" value={formatTime(state?.metadata?.updatedAt)} />
         </Card>
 
@@ -505,7 +517,7 @@ function AdminPanel({ state, runtime, sourceStatus, counts }) {
           {(state?.runs || []).slice(0, 6).map((run, index) => (
             <div className="run" key={`${run.type}-${run.startedAt}-${index}`}>
               <div>
-                <b>{run.type === 'collect' ? '真实采集' : 'AI 分析'}</b>
+                <b>{run.type === 'collect' ? '情报更新' : 'AI 分析'}</b>
                 <span>{formatTime(run.finishedAt || run.startedAt)}</span>
               </div>
               <Badge tone={run.ok ? 'good' : 'danger'}>{run.ok ? 'ok' : 'fail'}</Badge>
@@ -540,7 +552,7 @@ function StatusRow({ label, value, tone = 'neutral' }) {
 }
 
 function WaterfallFeed({ items }) {
-  if (!items.length) return <Empty>没有匹配到真实内容。不会用模拟数据补齐。</Empty>;
+  if (!items.length) return <Empty>没有匹配到内容。</Empty>;
   return (
     <div className="waterfall">
       {items.map((item) => <FeedCard item={item} key={item.id} />)}
@@ -639,7 +651,7 @@ function RunePet({ runtime }) {
   const [messages, setMessages] = useState([
     {
       role: 'pet',
-      text: '我是符灵 Nomi，只基于真实抓取和真实 AI 分析回答。你可以问我：今天掌瓦最值得看的机会是什么？哪些话题不适合放大？',
+      text: '我是符灵 Nomi，可以基于当前情报帮你判断机会、风险和适合掌盟/掌瓦的承接方式。',
       evidence: [],
     },
   ]);
@@ -664,7 +676,7 @@ function RunePet({ runtime }) {
       });
       const result = response.result;
       if (!result.ok) {
-        setMessages((prev) => [...prev, { role: 'pet', text: result.message || '真实 API 没有返回可用结果。', evidence: [] }]);
+        setMessages((prev) => [...prev, { role: 'pet', text: publicMessage(result.message, '问答暂不可用，请稍后再试。'), evidence: [] }]);
       } else {
         setMessages((prev) => [...prev, {
           role: 'pet',
@@ -675,7 +687,7 @@ function RunePet({ runtime }) {
         }]);
       }
     } catch (err) {
-      setMessages((prev) => [...prev, { role: 'pet', text: `真实问答失败：${err.message}`, evidence: [] }]);
+      setMessages((prev) => [...prev, { role: 'pet', text: `问答暂不可用：${publicMessage(err.message)}`, evidence: [] }]);
     } finally {
       setAsking(false);
     }
@@ -690,7 +702,7 @@ function RunePet({ runtime }) {
               <NomiAvatar />
               <div>
                 <b>符灵 Nomi</b>
-                <span>{runtime?.deepseekConfigured ? 'DeepSeek V4 Pro 在线' : '等待真实模型 key'}</span>
+                <span>{runtime?.deepseekConfigured ? 'AI 洞察在线' : 'AI 洞察待接入'}</span>
               </div>
             </div>
             <Button className="iconButton" variant="outline" shape="square" onClick={() => setOpen(false)}><CloseIcon size="16px" /></Button>
@@ -703,7 +715,7 @@ function RunePet({ runtime }) {
                 {message.gaps?.length ? <div className="petGaps">缺口：{message.gaps.join('；')}</div> : null}
               </div>
             ))}
-            {asking ? <div className="petMsg pet"><p>正在调用真实 DeepSeek，不会生成模拟回答...</p></div> : null}
+            {asking ? <div className="petMsg pet"><p>正在分析当前情报...</p></div> : null}
           </div>
           <form className="petInput" onSubmit={submit}>
             <Input value={question} onChange={setQuestion} placeholder="问 Nomi：这条趋势适合掌盟还是掌瓦？" />
