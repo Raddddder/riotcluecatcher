@@ -130,11 +130,76 @@ h3 {
   justify-content: flex-end;
 }
 
+.actionButton {
+  border-radius: 8px;
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgba(0, 82, 217, .08);
+}
+
+.actionButton .t-icon,
+.actionButton svg {
+  margin-right: 2px;
+}
+
+.collectButton {
+  background: rgba(255, 255, 255, .82);
+  border-color: #bdd3ff;
+}
+
+.aiButton {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, .18), transparent),
+    linear-gradient(135deg, #0052d9, #2f7ef7 58%, #00a870);
+  border: 0;
+  box-shadow: 0 10px 24px rgba(0, 82, 217, .26);
+}
+
+.heroCanvas {
+  position: relative;
+  overflow: hidden;
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid #d5e5ff;
+  border-radius: 12px;
+  background:
+    linear-gradient(90deg, rgba(248, 251, 255, .7), rgba(248, 251, 255, .9) 42%, rgba(248, 251, 255, .98) 70%),
+    var(--hero-image) center / cover no-repeat;
+  box-shadow: 0 14px 42px rgba(0, 82, 217, .12);
+}
+
+.heroCanvas::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 68%, rgba(243, 246, 251, .82));
+}
+
+.heroCanvas > * {
+  position: relative;
+  z-index: 1;
+}
+
+.heroCanvasTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.heroCanvasTop > div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .todayHero {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(360px, .85fr);
   gap: 16px;
-  margin-top: 18px;
 }
 
 .leadCard,
@@ -151,9 +216,10 @@ h3 {
 .leadCard {
   min-height: 250px;
   background:
-    linear-gradient(135deg, rgba(0, 82, 217, .08), transparent 46%),
-    linear-gradient(180deg, #fff, #fbfdff);
+    linear-gradient(135deg, rgba(255, 255, 255, .92), rgba(255, 255, 255, .72)),
+    linear-gradient(135deg, rgba(0, 82, 217, .08), transparent 46%);
   border-left: 4px solid var(--brand);
+  backdrop-filter: blur(14px);
 }
 
 .leadCard .t-card__body {
@@ -196,8 +262,11 @@ h3 {
 }
 
 .briefCard {
+  position: relative;
+  overflow: hidden;
   min-height: 250px;
-  background: var(--surface);
+  background: rgba(255, 255, 255, .86);
+  backdrop-filter: blur(14px);
 }
 
 .briefCard .t-card__body {
@@ -212,6 +281,16 @@ h3 {
   color: var(--muted-light);
   font-size: 12px;
   margin-bottom: 16px;
+}
+
+.briefNomi {
+  position: absolute;
+  right: -14px;
+  bottom: -28px;
+  width: 152px;
+  height: 152px;
+  opacity: .18;
+  pointer-events: none;
 }
 
 .briefFinding {
@@ -464,6 +543,15 @@ h3 {
   background: var(--surface);
 }
 
+.texturedSurface,
+.texturedCard {
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, .9), rgba(255, 255, 255, .96)),
+    var(--texture-image);
+  background-size: cover;
+  background-position: center;
+}
+
 .feedHeader {
   display: flex;
   align-items: flex-start;
@@ -702,10 +790,12 @@ h3 {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 12px 8px 8px;
+  padding: 6px 12px 6px 6px;
   border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 8px 24px rgba(0, 82, 217, .16);
+  border-color: #bdd3ff;
+  background:
+    linear-gradient(135deg, rgba(232, 243, 255, .96), rgba(255, 255, 255, .98));
+  box-shadow: 0 10px 28px rgba(0, 82, 217, .2);
 }
 
 .petButton span {
@@ -715,11 +805,22 @@ h3 {
   font-weight: 600;
 }
 
-.runeSprite {
-  width: 48px;
-  height: 48px;
+.nomiAvatar {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
   filter: drop-shadow(0 6px 14px rgba(0, 82, 217, .16));
   animation: petFloat 3.4s ease-in-out infinite;
+}
+
+.nomiAvatar.briefNomi {
+  position: absolute;
+  right: -14px;
+  bottom: -28px;
+  width: 152px;
+  height: 152px;
+  opacity: .18;
+  pointer-events: none;
 }
 
 @keyframes petFloat {
@@ -738,9 +839,11 @@ h3 {
   display: grid;
   grid-template-rows: auto 1fr auto;
   overflow: hidden;
-  border: 1px solid var(--line);
+  border: 1px solid #c9dcff;
   border-radius: 8px;
-  background: #fff;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .96), rgba(255, 255, 255, .98)),
+    var(--texture-image);
   box-shadow: 0 18px 48px rgba(31, 35, 41, .18);
 }
 

@@ -18,6 +18,9 @@ import {
 } from 'tdesign-icons-react';
 import 'tdesign-react/es/style/index.css';
 import './styles.css';
+import heroImage from './assets/hero-intelligence-map.png';
+import textureImage from './assets/data-flow-texture.png';
+import nomiImage from './assets/nomi.png';
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://127.0.0.1:8787';
 
@@ -145,10 +148,10 @@ function App() {
           </div>
         </div>
         <div className="actions">
-          <Button onClick={() => runAction('collect')} disabled={!!busy || runtime?.collecting} variant="outline">
+          <Button className="actionButton collectButton" onClick={() => runAction('collect')} disabled={!!busy || runtime?.collecting} variant="outline">
             <RefreshIcon size="16px" /> {busy === 'collect' || runtime?.collecting ? '采集中' : '真实采集'}
           </Button>
-          <Button onClick={() => runAction('analyze')} disabled={!!busy || runtime?.analyzing} theme="primary">
+          <Button className="actionButton aiButton" onClick={() => runAction('analyze')} disabled={!!busy || runtime?.analyzing} theme="primary">
             <StarIcon size="16px" /> {busy === 'analyze' || runtime?.analyzing ? '分析中' : 'AI 分析'}
           </Button>
         </div>
@@ -156,9 +159,18 @@ function App() {
 
       {error ? <Empty tone="danger">{error}</Empty> : null}
 
-      <section className="todayHero">
-        <TopSignalCard signal={today.topSignal} day={today.day} />
-        <AiBriefCard ai={ai} topFinding={today.topFinding} />
+      <section className="heroCanvas" style={{ '--hero-image': `url(${heroImage})` }}>
+        <div className="heroCanvasTop">
+          <div>
+            <Badge tone="blue">AI Native</Badge>
+            <Badge tone="gold">Global Signals</Badge>
+          </div>
+          <span>{formatTime(state?.metadata?.updatedAt)}</span>
+        </div>
+        <section className="todayHero">
+          <TopSignalCard signal={today.topSignal} day={today.day} />
+          <AiBriefCard ai={ai} topFinding={today.topFinding} />
+        </section>
       </section>
 
       <section className="kpis">
@@ -175,13 +187,13 @@ function App() {
           <SectionTitle title="今天最值得看的内容" hint={`${today.day} · 按真实热度排序`} />
           <HotList signals={today.topSignals} />
         </Card>
-        <Card className="sectionCard heatCard" bordered>
+        <Card className="sectionCard heatCard texturedCard" bordered style={{ '--texture-image': `url(${textureImage})` }}>
           <SectionTitle title="热区分布" hint="游戏与类别" />
           <FacetBoard state={state} />
         </Card>
       </section>
 
-      <section className="feedSection">
+      <section className="feedSection texturedSurface" style={{ '--texture-image': `url(${textureImage})` }}>
         <div className="feedHeader">
           <div>
             <h2>趋势瀑布流</h2>
@@ -378,6 +390,7 @@ function AiBriefCard({ ai, topFinding }) {
   const analysis = ai?.analysis;
   return (
     <Card className="briefCard" bordered>
+      <NomiAvatar className="briefNomi" />
       <div className="briefStatus">
         <Badge tone={ai?.status?.ok ? 'good' : 'warn'}>{ai?.metadata?.model || 'DeepSeek'}</Badge>
         <span>{formatTime(ai?.metadata?.generatedAt)}</span>
@@ -665,10 +678,10 @@ function RunePet({ runtime }) {
   return (
     <div className={`petDock ${open ? 'open' : ''}`}>
       {open ? (
-        <section className="petPanel">
+        <section className="petPanel" style={{ '--texture-image': `url(${textureImage})` }}>
           <header>
             <div className="petIdentity">
-              <RuneSprite />
+              <NomiAvatar />
               <div>
                 <b>符灵 Nomi</b>
                 <span>{runtime?.deepseekConfigured ? 'DeepSeek V4 Pro 在线' : '等待真实模型 key'}</span>
@@ -693,42 +706,15 @@ function RunePet({ runtime }) {
         </section>
       ) : null}
       <Button className="petButton" onClick={() => setOpen((value) => !value)} aria-label="打开符灵 Nomi" variant="outline">
-        <RuneSprite />
+        <NomiAvatar />
         <span><ChatMessageIcon size="15px" /> 问 Nomi</span>
       </Button>
     </div>
   );
 }
 
-function RuneSprite() {
-  return (
-    <svg className="runeSprite" viewBox="0 0 120 120" role="img" aria-label="原创符灵 Nomi">
-      <defs>
-        <radialGradient id="bodyGlow" cx="50%" cy="35%" r="70%">
-          <stop offset="0%" stopColor="#e8f3ff" />
-          <stop offset="55%" stopColor="#5e8fff" />
-          <stop offset="100%" stopColor="#0052d9" />
-        </radialGradient>
-        <linearGradient id="leaf" x1="0" x2="1">
-          <stop offset="0%" stopColor="#00a870" />
-          <stop offset="100%" stopColor="#0052d9" />
-        </linearGradient>
-      </defs>
-      <path d="M33 33 C24 16 31 10 47 25" fill="none" stroke="#0052d9" strokeWidth="7" strokeLinecap="round" />
-      <path d="M87 33 C96 16 89 10 73 25" fill="none" stroke="#0052d9" strokeWidth="7" strokeLinecap="round" />
-      <ellipse cx="60" cy="65" rx="38" ry="42" fill="url(#bodyGlow)" />
-      <path d="M34 51 C42 35 78 35 86 51 C78 45 42 45 34 51Z" fill="#e8f3ff" opacity=".92" />
-      <circle cx="47" cy="62" r="6" fill="#1f2933" />
-      <circle cx="73" cy="62" r="6" fill="#1f2933" />
-      <circle cx="49" cy="60" r="2" fill="#fff" />
-      <circle cx="75" cy="60" r="2" fill="#fff" />
-      <path d="M54 78 Q60 84 66 78" fill="none" stroke="#1f2933" strokeWidth="4" strokeLinecap="round" />
-      <path d="M26 76 C11 73 10 57 27 55" fill="none" stroke="url(#leaf)" strokeWidth="8" strokeLinecap="round" />
-      <path d="M94 76 C109 73 110 57 93 55" fill="none" stroke="url(#leaf)" strokeWidth="8" strokeLinecap="round" />
-      <path d="M45 99 Q60 111 75 99" fill="none" stroke="#00a870" strokeWidth="6" strokeLinecap="round" />
-      <circle cx="60" cy="30" r="7" fill="#00a870" />
-    </svg>
-  );
+function NomiAvatar({ className = '' }) {
+  return <img className={`nomiAvatar ${className}`} src={nomiImage} alt="符灵 Nomi" />;
 }
 
 createRoot(document.getElementById('root')).render(<App />);
