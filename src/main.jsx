@@ -67,6 +67,52 @@ async function api(path, options = {}) {
   return res.json();
 }
 
+async function streamApi(path, body, handlers = {}) {
+  const res = await fetch(`${API_BASE}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(await res.text());
+  const reader = res.body?.getReader();
+  if (!reader) throw new Error('流式响应不可读。');
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let eventName = 'message';
+  let dataLines = [];
+
+  function flushEvent() {
+    if (!dataLines.length) return;
+    const payload = JSON.parse(dataLines.join('\n'));
+    if (eventName === 'token') handlers.onToken?.(payload.token || '');
+    if (eventName === 'done') handlers.onDone?.(payload);
+    if (eventName === 'error') handlers.onError?.(payload);
+    eventName = 'message';
+    dataLines = [];
+  }
+
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split(/\r?\n/);
+    buffer = lines.pop() || '';
+    for (const line of lines) {
+      if (!line.trim()) {
+        flushEvent();
+      } else if (line.startsWith('event:')) {
+        eventName = line.slice(6).trim();
+      } else if (line.startsWith('data:')) {
+        dataLines.push(line.slice(5).trim());
+      }
+    }
+  }
+  if (buffer.trim()) {
+    if (buffer.startsWith('data:')) dataLines.push(buffer.slice(5).trim());
+    flushEvent();
+  }
+}
+
 function Badge({ children, tone = 'neutral' }) {
   const theme = {
     good: 'success',
@@ -182,6 +228,15 @@ function App() {
             >
               管理端
             </Button>
+            <Button
+              className={viewMode === 'mission' ? 'active' : ''}
+              onClick={() => setViewMode('mission')}
+              size="small"
+              theme={viewMode === 'mission' ? 'primary' : 'default'}
+              variant={viewMode === 'mission' ? 'base' : 'text'}
+            >
+              策划案
+            </Button>
           </div>
           <Button className="actionButton collectButton" onClick={() => runAction('collect')} disabled={!!busy || runtime?.collecting} variant="outline">
             <RefreshIcon size="16px" /> {busy === 'collect' || runtime?.collecting ? '更新中' : '更新情报'}
@@ -295,8 +350,10 @@ function App() {
       </section>
 
         </>
-      ) : (
+      ) : viewMode === 'management' ? (
         <AdminPanel state={state} runtime={runtime} sourceStatus={sourceStatus} counts={counts} />
+      ) : (
+        <MissionWorkspace runtime={runtime} state={state} />
       )}
       <RunePet runtime={runtime} />
     </main>
@@ -760,6 +817,289 @@ function EvidenceLinks({ evidence }) {
   );
 }
 
+const DEFAULT_WORKSPACE = {
+  setup: {
+    topic: '游戏社区*AI提案，如何利用AI技术提升社区价值及活跃',
+    game: '',
+    product: '掌盟 / 掌瓦',
+    audience: '',
+    deadline: '',
+    northStar: '',
+  },
+  reading: {
+    book: '',
+    framework: '',
+    dailyCase: '',
+    shareNotes: '',
+  },
+  weekly: {
+    weekRange: '',
+    gameNews: '',
+    overseasCompetitors: '',
+    domesticCompetitors: '',
+    insights: '',
+  },
+  competitor: {
+    target: '',
+    reason: '',
+    userFlow: '',
+    strengths: '',
+    weaknesses: '',
+    discussionConclusion: '',
+  },
+  feedback: {
+    sources: '',
+    rawFindings: '',
+    issueClusters: '',
+    followUp: '',
+  },
+  experience: {
+    haitouMatches: '',
+    specializedGame: '',
+    rankProgress: '',
+    communityExperience: '',
+    aiAssistantNotes: '',
+  },
+  proposal: {
+    background: '',
+    currentState: '',
+    conflict: '',
+    personas: '',
+    needs: '',
+    productFramework: '',
+    goals: '',
+    metrics: '',
+    roadmap: '',
+    conclusion: '',
+  },
+  prds: [1, 2, 3].map((index) => ({
+    name: `功能点 ${index}`,
+    scenario: '',
+    userPath: '',
+    interaction: '',
+    requirement: '',
+    priority: '',
+    metrics: '',
+    dependencies: '',
+  })),
+};
+
+const WORKSPACE_KEY = 'riot_mission_workspace_v1';
+
+const taskChecklist = [
+  '阅读与分享：双周一本书，输出读书笔记',
+  '产品项目案例阅读：每天 30min+',
+  '游戏资讯周报 / 海内外竞品双周报',
+  '竞品分析与固定讨论，输出总结',
+  '用户反馈收集、整理、跟进：每周 5h',
+  '业务项目方案总结规划：2 周一个完整方案',
+  '游戏体验任务：海斗 20 场以上 + 一项专精',
+  '至少 3 个功能点 PRD：交互示意、用户路径、需求描述',
+];
+
+function clone(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+function MissionWorkspace({ runtime, state }) {
+  const [workspace, setWorkspace] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(WORKSPACE_KEY) || 'null');
+      return saved ? { ...clone(DEFAULT_WORKSPACE), ...saved, prds: saved.prds || clone(DEFAULT_WORKSPACE.prds) } : clone(DEFAULT_WORKSPACE);
+    } catch {
+      return clone(DEFAULT_WORKSPACE);
+    }
+  });
+  const completion = useMemo(() => {
+    const values = JSON.stringify(workspace).match(/:"([^"]{2,})"/g) || [];
+    return Math.min(100, Math.round(values.length / 34 * 100));
+  }, [workspace]);
+
+  useEffect(() => {
+    localStorage.setItem(WORKSPACE_KEY, JSON.stringify(workspace));
+  }, [workspace]);
+
+  function update(section, field, value) {
+    setWorkspace((prev) => ({ ...prev, [section]: { ...prev[section], [field]: value } }));
+  }
+
+  function updatePrd(index, field, value) {
+    setWorkspace((prev) => {
+      const prds = prev.prds.map((prd, prdIndex) => (prdIndex === index ? { ...prd, [field]: value } : prd));
+      return { ...prev, prds };
+    });
+  }
+
+  return (
+    <section className="missionWorkspace">
+      <Card className="missionHero texturedCard" bordered style={{ '--texture-image': `url(${textureImage})` }}>
+        <div>
+          <Badge tone="blue">K6 Onboarding</Badge>
+          <h2>入职前策划案工作台</h2>
+          <p>把 mission.md 里的练手清单拆成可填写、可复盘、可让 AI 辅助整理的工作页。</p>
+        </div>
+        <div className="missionProgress">
+          <span>草稿完整度</span>
+          <b>{completion}%</b>
+          <i><em style={{ width: `${completion}%` }} /></i>
+        </div>
+      </Card>
+
+      <div className="missionLayout">
+        <div className="missionMain">
+          <PlannerSection title="选题与交付边界" hint="先定题，后面所有报告/PRD 都围绕这个问题收口。">
+            <Field label="选题" value={workspace.setup.topic} onChange={(value) => update('setup', 'topic', value)} help="可选：社区内容阅读深度、自走棋社区渗透、联盟端游回流、游戏社区 AI 提案。" />
+            <Field label="专精游戏" value={workspace.setup.game} onChange={(value) => update('setup', 'game', value)} help="填写海斗 + 你四选一/五选一的专精方向、段位或体验目标。" />
+            <Field label="承接产品" value={workspace.setup.product} onChange={(value) => update('setup', 'product', value)} help="明确是掌盟、掌瓦，还是双端联动。" />
+            <TextField label="核心目标" value={workspace.setup.northStar} onChange={(value) => update('setup', 'northStar', value)} help="一句话写清你希望提升的社区价值或活跃指标。" />
+          </PlannerSection>
+
+          <PlannerSection title="学习沉淀" hint="阅读、项目案例和方法论沉淀，用来支撑你的产品判断。">
+            <Field label="本期书/课程" value={workspace.reading.book} onChange={(value) => update('reading', 'book', value)} help="例如梁宁产品思维、竞品分析案例、用户研究方法。" />
+            <TextField label="方法论摘录" value={workspace.reading.framework} onChange={(value) => update('reading', 'framework', value)} help="沉淀你会用到的分析框架：用户价值、基础体验、社区价值、多目标权衡。" />
+            <TextField label="项目案例阅读" value={workspace.reading.dailyCase} onChange={(value) => update('reading', 'dailyCase', value)} help="每天 30min+，记录产品背景、用户问题、关键设计、可借鉴点。" />
+            <TextField label="分享笔记草稿" value={workspace.reading.shareNotes} onChange={(value) => update('reading', 'shareNotes', value)} help="最后可整理成 Word/PPT 的分享稿。" />
+          </PlannerSection>
+
+          <PlannerSection title="周报与竞品" hint="把资讯、竞品和讨论结论变成策划案证据。">
+            <Field label="统计周期" value={workspace.weekly.weekRange} onChange={(value) => update('weekly', 'weekRange', value)} help="例如 2026.05.20-2026.05.26。" />
+            <TextField label="游戏资讯周报" value={workspace.weekly.gameNews} onChange={(value) => update('weekly', 'gameNews', value)} help="按游戏/版本/赛事/社区热点整理，不写空泛结论。" />
+            <TextField label="海外竞品观察" value={workspace.weekly.overseasCompetitors} onChange={(value) => update('weekly', 'overseasCompetitors', value)} help="记录 Reddit、YouTube、Discord、Tracker、OP.GG 等接近用户的内容形态。" />
+            <TextField label="国内竞品观察" value={workspace.weekly.domesticCompetitors} onChange={(value) => update('weekly', 'domesticCompetitors', value)} help="记录社区、攻略、大数据、AI 助手、内容分发相关产品。" />
+            <TextField label="可转化洞察" value={workspace.weekly.insights} onChange={(value) => update('weekly', 'insights', value)} help="写成“观察 -> 用户需求 -> 产品机会”的格式。" />
+          </PlannerSection>
+
+          <PlannerSection title="用户反馈与体验记录" hint="用于支撑用户画像、需求和功能优先级。">
+            <TextField label="反馈来源" value={workspace.feedback.sources} onChange={(value) => update('feedback', 'sources', value)} help="未入职可填官方账号评论区、Reddit、App Store、TapTap、B 站评论等。" />
+            <TextField label="原始发现" value={workspace.feedback.rawFindings} onChange={(value) => update('feedback', 'rawFindings', value)} help="保留用户原话、链接、时间、互动量，避免只写主观判断。" />
+            <TextField label="问题归类" value={workspace.feedback.issueClusters} onChange={(value) => update('feedback', 'issueClusters', value)} help="按内容消费、攻略效率、社交讨论、AI 辅助、版本理解、回流障碍等聚类。" />
+            <TextField label="游戏体验记录" value={workspace.experience.communityExperience} onChange={(value) => update('experience', 'communityExperience', value)} help="同步记录游戏内体验与掌盟/掌瓦社区体验之间的断点。" />
+            <TextField label="AI 助手观察" value={workspace.experience.aiAssistantNotes} onChange={(value) => update('experience', 'aiAssistantNotes', value)} help="若体验海斗/云顶，重点看 AI 对战助手、专区、阵容和大数据模块。" />
+          </PlannerSection>
+
+          <PlannerSection title="核心策划案" hint="这部分就是最终方案主干。">
+            {[
+              ['background', '背景与机会', '为什么现在要做，外部趋势/内部产品现状是什么。'],
+              ['currentState', '产品现状', '掌盟/掌瓦当前框架、核心能力、目标人群和内容分发链路。'],
+              ['conflict', '核心问题/冲突', '用户需求与当前体验之间的断点，最好写成 1-3 个关键矛盾。'],
+              ['personas', '用户画像', '按游戏阶段、活跃度、内容偏好、社区行为拆分。'],
+              ['needs', '用户需求', '把用户话术翻译成需求，不要直接跳功能。'],
+              ['productFramework', '产品框架', '模块、入口、内容流、AI 能力、反馈闭环之间的关系。'],
+              ['goals', '目标与假设', '业务目标、用户目标、社区目标，以及你要验证的假设。'],
+              ['metrics', '指标设计', '曝光、点击、停留、收藏、评论、二跳、留存、转化等。'],
+              ['roadmap', '迭代规划', 'MVP、验证期、扩展期，每期做什么不做什么。'],
+              ['conclusion', '总结与取舍', '讲清楚你为什么这样排优先级。'],
+            ].map(([field, label, help]) => (
+              <TextField key={field} label={label} value={workspace.proposal[field]} onChange={(value) => update('proposal', field, value)} help={help} />
+            ))}
+          </PlannerSection>
+
+          <PlannerSection title="3 个功能点 PRD" hint="每个功能点都要有交互示意、用户路径、产品需求描述。">
+            {workspace.prds.map((prd, index) => (
+              <Card className="prdCard" bordered key={index}>
+                <h3>PRD {index + 1}</h3>
+                <Field label="功能名称" value={prd.name} onChange={(value) => updatePrd(index, 'name', value)} help="建议写成用户可理解的模块名。" />
+                <TextField label="场景与用户故事" value={prd.scenario} onChange={(value) => updatePrd(index, 'scenario', value)} help="谁在什么情况下，为了什么目标使用它。" />
+                <TextField label="用户路径" value={prd.userPath} onChange={(value) => updatePrd(index, 'userPath', value)} help="入口 -> 浏览 -> 操作 -> 反馈 -> 二跳/复访。" />
+                <TextField label="交互示意" value={prd.interaction} onChange={(value) => updatePrd(index, 'interaction', value)} help="可以用文字描述页面结构、组件、状态、异常流。" />
+                <TextField label="产品需求描述" value={prd.requirement} onChange={(value) => updatePrd(index, 'requirement', value)} help="写清前置条件、核心规则、展示字段、排序逻辑、边界情况。" />
+                <TextField label="优先级与指标" value={`${prd.priority}\n${prd.metrics}`} onChange={(value) => {
+                  const [priority, ...metrics] = value.split('\n');
+                  updatePrd(index, 'priority', priority);
+                  updatePrd(index, 'metrics', metrics.join('\n'));
+                }} help="第一行写 P0/P1/P2，后面写验证指标。" />
+                <TextField label="依赖与风险控制" value={prd.dependencies} onChange={(value) => updatePrd(index, 'dependencies', value)} help="需要数据、算法、设计、研发、运营或审核配合的地方。" />
+              </Card>
+            ))}
+          </PlannerSection>
+        </div>
+
+        <aside className="missionSide">
+          <Card className="taskCard" bordered>
+            <SectionTitle title="任务清单" hint="mission.md" />
+            {taskChecklist.map((task) => (
+              <label className="taskLine" key={task}>
+                <input type="checkbox" />
+                <span>{task}</span>
+              </label>
+            ))}
+          </Card>
+          <ProjectAiPanel workspace={workspace} runtime={runtime} state={state} />
+        </aside>
+      </div>
+    </section>
+  );
+}
+
+function PlannerSection({ title, hint, children }) {
+  return (
+    <Card className="plannerSection" bordered>
+      <SectionTitle title={title} hint={hint} />
+      <div className="plannerFields">{children}</div>
+    </Card>
+  );
+}
+
+function Field({ label, value, onChange, help }) {
+  return (
+    <label className="plannerField">
+      <span>{label}</span>
+      <Input value={value} onChange={onChange} />
+      <small>{help}</small>
+    </label>
+  );
+}
+
+function TextField({ label, value, onChange, help }) {
+  return (
+    <label className="plannerField">
+      <span>{label}</span>
+      <textarea value={value} onChange={(event) => onChange(event.target.value)} />
+      <small>{help}</small>
+    </label>
+  );
+}
+
+function ProjectAiPanel({ workspace, runtime }) {
+  const [question, setQuestion] = useState('');
+  const [answer, setAnswer] = useState('');
+  const [thinking, setThinking] = useState(false);
+
+  async function ask(e) {
+    e.preventDefault();
+    const text = question.trim();
+    if (!text || thinking) return;
+    setAnswer('');
+    setThinking(true);
+    try {
+      await streamApi('/api/project/ask/stream', { question: text, workspace }, {
+        onToken: (token) => setAnswer((prev) => prev + token),
+        onError: (error) => setAnswer(publicMessage(error.message, '项目助手暂不可用。')),
+      });
+    } catch (err) {
+      setAnswer(publicMessage(err.message, '项目助手暂不可用。'));
+    } finally {
+      setThinking(false);
+    }
+  }
+
+  return (
+    <Card className="projectAiCard" bordered>
+      <SectionTitle title="项目 AI" hint={runtime?.aiConfigured ? '只读查阅' : '待接入'} />
+      <p>可查 mission.md、当前草稿、真实情报状态、机会卡和产品能力。它没有写库、改配置、发布内容的权限。</p>
+      <form onSubmit={ask} className="projectAiForm">
+        <Input value={question} onChange={setQuestion} placeholder="问：帮我把这个选题整理成汇报目录" />
+        <Button disabled={!question.trim() || thinking} theme="primary" type="submit">
+          <SendIcon size="15px" /> {thinking ? '生成中' : '询问'}
+        </Button>
+      </form>
+      <div className="projectAiAnswer">
+        {answer || (thinking ? '正在读取项目上下文...' : '可以问：这个策划案缺什么证据？3 个 PRD 怎么拆？周报怎么写？')}
+      </div>
+    </Card>
+  );
+}
+
 function RunePet({ runtime }) {
   const [open, setOpen] = useState(false);
   const [question, setQuestion] = useState('');
@@ -781,28 +1121,36 @@ function RunePet({ runtime }) {
     e.preventDefault();
     const text = question.trim();
     if (!text || asking) return;
+    const petMessageId = `pet-${Date.now()}`;
     setQuestion('');
-    setMessages((prev) => [...prev, { role: 'user', text }]);
+    setMessages((prev) => [...prev, { role: 'user', text }, { role: 'pet', id: petMessageId, text: '', streaming: true, evidence: [] }]);
     setAsking(true);
     try {
-      const response = await api('/api/ask', {
-        method: 'POST',
-        body: JSON.stringify({ question: text }),
+      await streamApi('/api/ask/stream', { question: text }, {
+        onToken: (token) => {
+          setMessages((prev) => prev.map((message) => (
+            message.id === petMessageId ? { ...message, text: `${message.text}${token}` } : message
+          )));
+        },
+        onError: (error) => {
+          setMessages((prev) => prev.map((message) => (
+            message.id === petMessageId
+              ? { ...message, text: publicMessage(error.message, '问答暂不可用，请稍后再试。'), streaming: false }
+              : message
+          )));
+        },
+        onDone: () => {
+          setMessages((prev) => prev.map((message) => (
+            message.id === petMessageId ? { ...message, streaming: false } : message
+          )));
+        },
       });
-      const result = response.result;
-      if (!result.ok) {
-        setMessages((prev) => [...prev, { role: 'pet', text: publicMessage(result.message, '问答暂不可用，请稍后再试。'), evidence: [] }]);
-      } else {
-        setMessages((prev) => [...prev, {
-          role: 'pet',
-          text: result.result.answer,
-          evidence: result.result.evidence || [],
-          gaps: result.result.data_gaps || [],
-          next: result.result.suggested_next_actions || [],
-        }]);
-      }
     } catch (err) {
-      setMessages((prev) => [...prev, { role: 'pet', text: `问答暂不可用：${publicMessage(err.message)}`, evidence: [] }]);
+      setMessages((prev) => prev.map((message) => (
+        message.id === petMessageId
+          ? { ...message, text: `问答暂不可用：${publicMessage(err.message)}`, streaming: false }
+          : message
+      )));
     } finally {
       setAsking(false);
     }
@@ -825,12 +1173,11 @@ function RunePet({ runtime }) {
           <div className="petMessages" ref={scroller}>
             {messages.map((message, index) => (
               <div className={`petMsg ${message.role}`} key={`${message.role}-${index}`}>
-                <p>{message.text}</p>
+                <p>{message.text || (message.streaming ? '正在读取当前情报...' : '')}</p>
                 {message.evidence?.length ? <EvidenceLinks evidence={message.evidence} /> : null}
                 {message.gaps?.length ? <div className="petGaps">缺口：{message.gaps.join('；')}</div> : null}
               </div>
             ))}
-            {asking ? <div className="petMsg pet"><p>正在分析当前情报...</p></div> : null}
           </div>
           <form className="petInput" onSubmit={submit}>
             <Input value={question} onChange={setQuestion} placeholder="问 Nomi：这条趋势适合掌盟还是掌瓦？" />

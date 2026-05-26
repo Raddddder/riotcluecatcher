@@ -6,7 +6,7 @@ import { getSignalFacets, querySignals } from './db.mjs';
 import { initDb } from './db.mjs';
 import { collectNow, isCollecting } from './services/collector-service.mjs';
 import { analyzeNow, isAnalyzing } from './services/analyzer-service.mjs';
-import { askPet } from './services/ask-service.mjs';
+import { askPet, streamPetAnswer, streamProjectAssistant } from './services/ask-service.mjs';
 
 await ensureStore();
 await initDb();
@@ -88,6 +88,45 @@ app.post('/api/ask', async (req, res) => {
       },
     });
   }
+});
+
+function writeStreamEvent(res, event, data) {
+  res.write(`event: ${event}\n`);
+  res.write(`data: ${JSON.stringify(data)}\n\n`);
+}
+
+async function runTextStream(req, res, runner) {
+  res.set({
+    'Content-Type': 'text/event-stream; charset=utf-8',
+    'Cache-Control': 'no-cache, no-transform',
+    Connection: 'keep-alive',
+    'X-Accel-Buffering': 'no',
+  });
+  res.flushHeaders?.();
+  try {
+    await runner({
+      onToken: (token) => writeStreamEvent(res, 'token', { token }),
+      onDone: (payload) => {
+        writeStreamEvent(res, 'done', payload);
+        res.end();
+      },
+      onError: (error) => {
+        writeStreamEvent(res, 'error', error);
+        res.end();
+      },
+    });
+  } catch (error) {
+    writeStreamEvent(res, 'error', { reason: 'stream_error', message: error.message });
+    res.end();
+  }
+}
+
+app.post('/api/ask/stream', async (req, res) => {
+  await runTextStream(req, res, (handlers) => streamPetAnswer(req.body?.question, handlers));
+});
+
+app.post('/api/project/ask/stream', async (req, res) => {
+  await runTextStream(req, res, (handlers) => streamProjectAssistant(req.body?.question, req.body?.workspace, handlers));
 });
 
 app.post('/api/reset', async (_req, res) => {

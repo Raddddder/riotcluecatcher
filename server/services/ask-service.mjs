@@ -1,5 +1,8 @@
+import { readFile } from 'node:fs/promises';
 import { config } from '../config.mjs';
 import { readState } from '../store.mjs';
+
+const missionFileUrl = new URL('../../mission.md', import.meta.url);
 
 function compactStateForQuestion(state) {
   return {
@@ -57,7 +60,15 @@ function parseJsonContent(content) {
   }
 }
 
-function buildPetMessages(text, mode = 'json') {
+async function readMissionText() {
+  try {
+    return await readFile(missionFileUrl, 'utf-8');
+  } catch {
+    return '';
+  }
+}
+
+async function buildPetMessages(text, mode = 'json') {
   const baseRules = [
     '你是“符灵”，一个原创的 LOL 语境 AI pet，服务掌盟/掌瓦产品策划。',
     '你有轻快、聪明、会陪用户刷趋势的性格；只能基于输入中的真实数据、机会卡、分发动作和公开产品能力回答。',
@@ -68,28 +79,61 @@ function buildPetMessages(text, mode = 'json') {
     '用户问题一定以 user_question 字段提供；除非字段为空，否则不要说“输入异常”或“无法解析”。',
     '如果证据不足，直接说明缺什么真实数据。',
   ];
-  const statePromise = readState();
-  return statePromise.then((state) => {
-    const input = compactStateForQuestion(state);
-    return [
-      {
-        role: 'system',
-        content: [
-          ...baseRules,
-          mode === 'stream'
-            ? '流式回答时直接输出给用户看的自然语言，不要输出 JSON；先给判断，再给依据，最后给下一步动作。'
-            : '输出严格 JSON：{"answer":"string","evidence":[{"title":"string","url":"string","source":"string"}],"data_gaps":["string"],"suggested_next_actions":["string"]}',
-        ].join('\n'),
-      },
-      {
-        role: 'user',
-        content: JSON.stringify({
-          user_question: text,
-          real_system_context: input,
-        }),
-      },
-    ];
-  });
+  const state = await readState();
+  const input = compactStateForQuestion(state);
+
+  return [
+    {
+      role: 'system',
+      content: [
+        ...baseRules,
+        mode === 'stream'
+          ? '流式回答时直接输出给用户看的自然语言，不要输出 JSON；先给判断，再给依据，最后给下一步动作。'
+          : '输出严格 JSON：{"answer":"string","evidence":[{"title":"string","url":"string","source":"string"}],"data_gaps":["string"],"suggested_next_actions":["string"]}',
+      ].join('\n'),
+    },
+    {
+      role: 'user',
+      content: JSON.stringify({
+        user_question: text,
+        real_system_context: input,
+      }),
+    },
+  ];
+}
+
+async function buildProjectMessages(text, workspace = {}) {
+  const mission = await readMissionText();
+  const state = await readState();
+  return [
+    {
+      role: 'system',
+      content: [
+        '你是入职前策划案工作台里的 AI 助手，服务掌盟/掌瓦产品策划。',
+        '你只能基于 mission.md、用户在表单里填写的草稿、当前项目真实情报状态和公开产品能力回答。',
+        '你没有写数据库、改配置、触发采集、发布内容、访问公司内网文档的权限。',
+        '帮助用户把任务拆成可交付页面、报告、PRD、用户研究和复盘材料；回答要具体到可复制进文档的结构。',
+        '如果用户问到 mission.md 没有提供或当前项目没有的数据，直接说明缺什么。',
+        '直接输出自然语言，不要输出 JSON。',
+      ].join('\n'),
+    },
+    {
+      role: 'user',
+      content: JSON.stringify({
+        user_question: text,
+        mission_md: mission,
+        workspace_draft: workspace,
+        current_project_context: {
+          updated_at: state.metadata?.updatedAt,
+          ai_summary: state.ai?.analysis?.summary || null,
+          opportunity_cards: state.ai?.analysis?.opportunity_cards || [],
+          distribution_actions: state.ai?.analysis?.distribution_actions || [],
+          data_gaps: state.ai?.analysis?.data_gaps || [],
+          source_status: state.sourceStatus || [],
+        },
+      }),
+    },
+  ];
 }
 
 export async function askPet(question) {
@@ -110,7 +154,6 @@ export async function askPet(question) {
   }
 
   const messages = await buildPetMessages(text, 'json');
-
   const res = await fetch(`${config.deepseekBaseUrl.replace(/\/$/, '')}/chat/completions`, {
     method: 'POST',
     headers: {
@@ -141,18 +184,7 @@ export async function askPet(question) {
   };
 }
 
-export async function streamPetAnswer(question, handlers = {}) {
-  const text = String(question || '').trim();
-  if (!text) {
-    handlers.onError?.({ reason: 'empty_question', message: '问题不能为空。' });
-    return;
-  }
-  if (!config.deepseekApiKey) {
-    handlers.onError?.({ reason: 'missing_ai_provider_config', message: '未设置 AI 接入配置，pet 不会生成占位回答。' });
-    return;
-  }
-
-  const messages = await buildPetMessages(text, 'stream');
+async function streamMessages(messages, handlers = {}, maxTokens = 3000) {
   const res = await fetch(`${config.deepseekBaseUrl.replace(/\/$/, '')}/chat/completions`, {
     method: 'POST',
     headers: {
@@ -162,7 +194,7 @@ export async function streamPetAnswer(question, handlers = {}) {
     body: JSON.stringify({
       model: config.deepseekModel,
       messages,
-      max_tokens: 3000,
+      max_tokens: maxTokens,
       stream: true,
     }),
     signal: handlers.signal,
@@ -204,4 +236,33 @@ export async function streamPetAnswer(question, handlers = {}) {
 
   if (buffer.trim()) await processLine(buffer);
   handlers.onDone?.({ answer: fullText });
+}
+
+export async function streamPetAnswer(question, handlers = {}) {
+  const text = String(question || '').trim();
+  if (!text) {
+    handlers.onError?.({ reason: 'empty_question', message: '问题不能为空。' });
+    return;
+  }
+  if (!config.deepseekApiKey) {
+    handlers.onError?.({ reason: 'missing_ai_provider_config', message: '未设置 AI 接入配置，pet 不会生成占位回答。' });
+    return;
+  }
+
+  const messages = await buildPetMessages(text, 'stream');
+  await streamMessages(messages, handlers, 3000);
+}
+
+export async function streamProjectAssistant(question, workspace, handlers = {}) {
+  const text = String(question || '').trim();
+  if (!text) {
+    handlers.onError?.({ reason: 'empty_question', message: '问题不能为空。' });
+    return;
+  }
+  if (!config.deepseekApiKey) {
+    handlers.onError?.({ reason: 'missing_ai_provider_config', message: '未设置 AI 接入配置，助手不会生成占位回答。' });
+    return;
+  }
+  const messages = await buildProjectMessages(text, workspace);
+  await streamMessages(messages, handlers, 5000);
 }
